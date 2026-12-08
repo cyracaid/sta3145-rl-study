@@ -391,6 +391,7 @@ article mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overf
       <li><a href="#s13"><span class="num">13</span>分章模拟题 · 自测</a></li>
       <li><a href="#s14"><span class="num">14</span>考试情报 · 48 小时</a></li>
       <li><a href="#s15"><span class="num">15</span>英文模拟卷 A / B</a></li>
+      <li><a href="#s16"><span class="num">16</span>口试教练 · 练到 80</a></li>
     </ol>
   </nav>
   <div class="tools">
@@ -5137,9 +5138,6 @@ As a result, the update is biased but has much lower variance.</code></pre>
 <p>这门课 60 分钟的卷子，真正决定分数的是<strong>两道推导写不写得完整</strong>，以及<strong>概念题有没有写出「对比 + 失效条件」</strong>。<br>
 剩下的时间全部投给：8 个推导骨架、12 组概念对照、5 个计算模板、1 套英文句式。</p>
 </div>
-<hr>
-<p class="kv" style="text-align:center">STA3145 期末 2026-12-09 · 本页覆盖 16 份讲义全部知识点 + 144 道分章模拟题 + 考试情报<br>
-配套：<code>04_预测题_计算篇.md</code>（24 题）· <code>05_预测题_概念篇.md</code>（24 题）· <code>08_模拟题_分章_서술형.md</code>（144 题）· <code>09_考试情报_最终版.md</code> · <code>真题/</code>（6 份外校期末）</p>
 <h2 id="s15"><span class="h2num">15</span>英文模拟卷 A / B · 补充短题</h2>
 <p>按 §14 情报练习。每套 9 题、100 分，建议闭卷计时 60 分钟，实际题量和时长以考场通知为准。每套前两题安排完整推导，部分其他题含短证或公式说明。考试可统一用英文或韩文作答，本页统一提供英文参考答案。先写公式、推理和结论，再打开答案逐步核对。</p>
 <div class="chips"><a href="#mock-a">A 卷</a><a href="#mock-b">B 卷</a><a href="#exam-extra">补充短题</a></div>
@@ -5472,6 +5470,1004 @@ As a result, the update is biased but has much lower variance.</code></pre>
 <p>For a complete three-transition episode, \(\gamma=0.9\), the terminal value is zero and the TD residuals are \(1.4,-0.55,1.5\). Find \(\hat A_0\) at \(\lambda=0\) and \(\lambda=1\). What does the latter estimate equal?</p>
 <details><summary>Show answer</summary><div class="dbody"><ol><li>Use \(\hat A_0=\delta_0+\gamma\lambda\delta_1+(\gamma\lambda)^2\delta_2\).</li><li>At \(\lambda=0\), \(\hat A_0=1.4\). At \(\lambda=1\), \(\hat A_0=1.4+0.9(-0.55)+0.9^2(1.5)=2.12\).</li><li>With a fixed value function, intermediate value terms cancel, so \(\hat A_0=G_0-V(s_0)\) at \(\lambda=1\).</li></ol></div></details>
 </div>
+<h2 id="s16"><span class="h2num">16</span>口试教练 · 练到 80/100</h2>
+<p class="lede">按考试权重循环问你最可能出的题：<strong>1 题送分概念 + 4~5 题证明 + 3~4 题构造</strong>。每题<strong>中英双语</strong>给题干，你可以<strong>打字</strong>或用<strong>手机拍手写步骤上传</strong>，它按「必须出现的点」逐条判分，只出你还不熟的部分，直到预估分 ≥ 80。离线可跑；想批改手写照片或要真人式点评，在 16.1 填自己的 API Key（需视觉模型）。</p>
+
+<div class="def">
+<span class="bt">怎么用（4 条）</span>
+<ol>
+<li><strong>用英文答</strong>（考试只能英/韩，练英文顺手）。一句话结论 + 关键式子 + 一句「为什么」就够，不需要长篇。</li>
+<li><strong>拍照也行</strong>：把纸上推导拍清楚 → 点「📷 上传手写照片」→ 提交，由视觉模型按同一张清单判分。<em>必须先在 16.1 填视觉模型的 Key</em>，否则图片判不了。</li>
+<li>答不出就点<strong>「不会 · 直接看要点」</strong>——它会记 0 分并把该题排进下一轮，不要卡住。</li>
+<li>看顶部的<strong>预估分</strong>：低于 80 会一直追问弱项；覆盖率达到 50% 以上才算数，防止只刷两道简单题。</li>
+</ol>
+</div>
+
+<div class="coachbar" id="coachbar">
+  <div class="cb-main">
+    <div class="cb-score">预估 <b id="cbScore">0</b><span>/100</span></div>
+    <div class="cb-track"><i id="cbFill"></i></div>
+    <div class="cb-meta"><span id="cbCover">覆盖 0%</span> · <span id="cbCount">已答 0 题</span> · <span id="cbTarget">目标 80</span></div>
+  </div>
+  <div class="cb-types">
+    <span data-type="concept">概念 <b id="cbC">–</b></span>
+    <span data-type="proof">证明 <b id="cbP">–</b></span>
+    <span data-type="construct">构造 <b id="cbX">–</b></span>
+  </div>
+  <div class="cb-btns">
+    <button type="button" id="cbReset">清空进度</button>
+  </div>
+</div>
+
+<div class="coach" id="coach">
+  <div class="chatlog" id="chatlog" aria-live="polite"></div>
+  <div class="composer">
+    <div class="imgzone">
+      <label class="imgpick" for="imgInput">📷 上传手写照片</label>
+      <input type="file" id="imgInput" accept="image/*" hidden>
+      <div class="imgprev" id="imgprev" hidden>
+        <img id="imgshow" alt="handwritten answer">
+        <button type="button" id="imgclear" title="移除">✕</button>
+      </div>
+      <span class="imgnote" id="imgnote">手写照片需要视觉模型 → 在 16.1 填入 gpt-4o / gemini 等</span>
+    </div>
+    <textarea id="answer" rows="3" placeholder="输入英文答案，或上传手写照片…（Ctrl/⌘ + Enter 提交）"></textarea>
+    <div class="composer-btns">
+      <button type="button" class="btn-primary" id="submitBtn">提交</button>
+      <button type="button" id="skipBtn">不会 · 直接看要点</button>
+      <button type="button" id="nextBtn" disabled>下一题 →</button>
+      <label class="auto"><input type="checkbox" id="autoNext"> 自动下一题</label>
+    </div>
+  </div>
+</div>
+
+<h3 id="s16-llm">16.1 可选：接你自己的 LLM 批改（也用于手写照片）</h3>
+<p>默认用<strong>关键词判分</strong>（离线、免费、毫秒级）。想让它像真人一样读你的句子、给追问和改写建议，填下面三项即可。支持任何 OpenAI 兼容端点（OpenAI、DeepSeek、Moonshot、本地 Ollama 等）。</p>
+<div class="box warn">
+<span class="bt">要批改手写照片，必须用视觉模型</span>
+<p>离线关键词判分<strong>读不了图片</strong>。上传照片前请确认 Model 一栏填的是支持图片的模型：<code>gpt-4o-mini</code>、<code>gpt-4o</code>、<code>gemini-2.5-flash</code>、<code>qwen-vl-max</code>、<code>claude-3-5-sonnet</code> 等。<code>deepseek-chat</code>、<code>moonshot-v1-8k</code> 这类纯文本模型会失败（会提示「图片批改失败」，且不计分）。</p>
+</div>
+<div class="box warn">
+<span class="bt">先读这段</span>
+<p>Key 只存在<strong>你这台机器的 localStorage</strong>，不会上传到任何地方，也不会写进这个网页的源码。但这是个公开页面：<strong>不要在共用电脑上保存 Key</strong>；用完点「清除 Key」。Ollama 本地（<code>http://localhost:11434/v1</code>）不需要 Key。</p>
+</div>
+<details>
+<summary>LLM 设置</summary>
+<div class="dbody">
+<p><label>Base URL<br><input type="text" id="llmBase" class="wide" placeholder="https://api.openai.com/v1" value="https://api.openai.com/v1"></label></p>
+<p><label>Model<br><input type="text" id="llmModel" class="wide" placeholder="gpt-4o-mini"></label></p>
+<p><label>API Key<br><input type="password" id="llmKey" class="wide" placeholder="sk-..."></label></p>
+<p><label><input type="checkbox" id="llmOn"> 启用 LLM 批改（关闭则用关键词判分）</label></p>
+<div class="composer-btns">
+<button type="button" id="llmSave">保存到本机</button>
+<button type="button" id="llmClear">清除 Key</button>
+<button type="button" id="llmTest">测试连接</button>
+</div>
+<p class="kv" id="llmStatus">未启用。</p>
+</div>
+</details>
+
+<div class="tip">
+<span class="bt">判分口径（和考试一致）</span>
+<p>每种题型按考试分值加权：概念 9% / 证明 53% / 构造 38%。单题得分 = 命中的「必须点」比例；题目掌握度用 EMA 平滑。<br>
+<strong>预估分 = 100 × Σ(题型权重 × 该题型已答题的平均掌握度)</strong>，同时要求覆盖率 ≥ 50% 才认定达标。所以你没法靠反复答同一道简单题把分刷上去。</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============ 题库 ============
+     must: 评分点，k 是同义词/关键词（任一命中即算该点得分）
+     题型权重：concept 0.09 / proof 0.53 / construct 0.38（与考试配比一致） */
+  var TYPES = { concept: 0.09, proof: 0.53, construct: 0.38 };
+
+  var BANK = [
+    /* ---------- 概念（18） ---------- */
+    { id:"C1", type:"concept", q:"What is the difference between on-policy and off-policy learning?", must:[
+      {label:"behaviour policy vs target policy", k:["behaviour policy","behavior policy","target policy"]},
+      {label:"same policy = on-policy", k:["same policy","same as the","identical"]},
+      {label:"different policies = off-policy", k:["different policy","differ","another policy"]},
+      {label:"example: Q-learning off, SARSA on", k:["q-learning","sarsa"]}]},
+    { id:"C2", type:"concept", q:"Why is Q-learning off-policy while SARSA is on-policy? Point at the exact term in the update.", must:[
+      {label:"max in the target", k:["max"]},
+      {label:"SARSA uses the actual next action", k:["actual action","a'","a prime","sampled action"]},
+      {label:"max implies greedy target policy", k:["greedy","target policy"]}]},
+    { id:"C3", type:"concept", q:"Monte Carlo vs TD(0): which is biased, which has higher variance, and why?", must:[
+      {label:"MC unbiased, high variance", k:["unbiased","high variance"]},
+      {label:"TD biased, low variance", k:["biased","low variance"]},
+      {label:"TD bootstraps from its own estimate", k:["bootstrap"]}]},
+    { id:"C4", type:"concept", q:"Why does dynamic programming need a model while Monte Carlo does not?", must:[
+      {label:"DP takes expectation over all successors", k:["expectation","all successor","sum over s"]},
+      {label:"needs p(s',r|s,a)", k:["transition","p(s","model"]},
+      {label:"MC only follows the sampled trajectory", k:["sample","trajectory","episode"]}]},
+    { id:"C5", type:"concept", q:"What is the deadly triad, and why is each ingredient harmless alone?", must:[
+      {label:"function approximation + bootstrapping + off-policy", k:["function approximation","bootstrapping","off-policy"]},
+      {label:"alone each converges", k:["alone","individually","each one"]},
+      {label:"semi-gradient is not a true gradient", k:["semi-gradient","semi gradient","not a true gradient"]},
+      {label:"can diverge", k:["diverg","unstable"]}]},
+    { id:"C6", type:"concept", q:"Explain the difference between model-free and model-based RL. What does Dyna add?", must:[
+      {label:"model-free: no explicit p(s',r|s,a)", k:["no model","without a model"]},
+      {label:"model-based learns/uses a model", k:["learn a model","learned model","use a model"]},
+      {label:"Dyna mixes real and simulated updates", k:["dyna","simulat"]}]},
+    { id:"C7", type:"concept", q:"Why does the discount factor γ appear in the Bellman equation?", must:[
+      {label:"from the definition of the return", k:["definition of the return","geometric","by definition"]},
+      {label:"not an extra assumption", k:["not an assumption","not extra","comes from"]}]},
+    { id:"C8", type:"concept", q:"Why can a baseline be subtracted from the policy-gradient estimate without introducing bias?", must:[
+      {label:"expectation of score function under π is zero", k:["zero","sum to zero","expectation of the gradient is 0","cancels"]},
+      {label:"baseline must not depend on the action", k:["not depend on the action","independent of the action","does not depend on a"]},
+      {label:"variance reduction", k:["variance"]}]},
+    { id:"C9", type:"concept", q:"VAE vs diffusion: what is the structural relationship between their objectives?", must:[
+      {label:"same ELBO", k:["same elbo","both elbo","elbo"]},
+      {label:"diffusion = hierarchical VAE with T fixed encoders", k:["hierarch","t layers","fixed encoder","many layers"]},
+      {label:"diffusion posterior is nearly Gaussian per step", k:["gaussian","small noise","fixed"]}]},
+    { id:"C10", type:"concept", q:"GAN vs WGAN: what exactly fails in the original GAN objective, and what replaces it?", must:[
+      {label:"JS saturates / constant when supports disjoint", k:["js","jensen","saturat","constant"]},
+      {label:"vanishing gradient to the generator", k:["gradient","vanish"]},
+      {label:"Wasserstein-1 distance", k:["wasserstein","earth mover","kr"]}]},
+    { id:"C11", type:"concept", q:"TRPO vs PPO: what does each do about step size, and what is the price?", must:[
+      {label:"TRPO: hard KL constraint, second order", k:["kl","constraint","second order","conjugate"]},
+      {label:"PPO: clip, first order, cheaper", k:["clip","first order","cheap"]},
+      {label:"both keep the new policy near the old one", k:["near","trust region","close to"]}]},
+    { id:"C12", type:"concept", q:"PPO vs GRPO: what does GRPO remove and what replaces it?", must:[
+      {label:"removes the critic / value network", k:["critic","value network","value function"]},
+      {label:"group mean as baseline", k:["group","mean","baseline"]},
+      {label:"normalize by group std", k:["std","standard deviation","normaliz"]}]},
+    { id:"C13", type:"concept", q:"RLHF vs DPO: what does DPO eliminate, and what does it lose?", must:[
+      {label:"no reward model", k:["no reward model","without a reward model","remove the reward"]},
+      {label:"no online sampling", k:["no online","offline","no sampling"]},
+      {label:"loses exploration", k:["explor","cannot discover"]}]},
+    { id:"C14", type:"concept", q:"Autoregressive LM vs diffusion LM: state one advantage and one cost of each.", must:[
+      {label:"AR: exact likelihood, left-to-right", k:["exact likelihood","left-to-right","autoregressive"]},
+      {label:"AR: cannot condition on the future", k:["future","cannot see","no bidirectional"]},
+      {label:"diffusion: parallel / any-order / infilling", k:["parallel","any order","infill","inpaint"]},
+      {label:"diffusion: no exact likelihood, many steps", k:["no exact likelihood","many steps","slow"]}]},
+    { id:"C15", type:"concept", q:"Offline RL vs off-policy RL: these are different axes. Explain.", must:[
+      {label:"offline = no interaction, fixed dataset", k:["no interaction","fixed dataset","logged","cannot interact"]},
+      {label:"off-policy = data policy ≠ target policy", k:["different policy","target policy","behaviour"]},
+      {label:"they can be combined or separate", k:["independent","orthogonal","different axes","two axes"]}]},
+    { id:"C16", type:"concept", q:"What does λ control in TD(λ) and GAE? Give both endpoints.", must:[
+      {label:"bias-variance trade-off", k:["bias","variance","trade"]},
+      {label:"λ=0 → one-step TD", k:["λ=0","lambda=0","zero"]},
+      {label:"λ=1 → Monte Carlo", k:["λ=1","lambda=1","one","monte carlo"]}]},
+    { id:"C17", type:"concept", q:"Why is the target network necessary in DQN? What does experience replay add?", must:[
+      {label:"target network freezes the bootstrap target", k:["freeze","fixed target","slow"]},
+      {label:"avoids chasing a moving target", k:["moving target","chase","feedback loop"]},
+      {label:"replay decorrelates samples", k:["decorrelat","iid","independent"]}]},
+    { id:"C18", type:"concept", q:"Why is self-attention O(T²d) and what does the KV cache store?", must:[
+      {label:"all pairs of positions", k:["pair","t²","t^2","quadratic"]},
+      {label:"cache stores K and V per layer", k:["k and v","keys and values"]},
+      {label:"factor 2 for K and V", k:["factor 2","2·","two"]}]},
+
+    /* ---------- 证明（32） ---------- */
+    { id:"P1", type:"proof", q:"Derive the Bellman expectation equation for vπ(s) from Gt = Rt+1 + γGt+1.", must:[
+      {label:"definition of vπ as conditional expectation", k:["expectation","e[","vπ(s) ="]},
+      {label:"condition on action and next state", k:["π(a|s)","sum over a","condition"]},
+      {label:"transition probability p(s',r|s,a)", k:["p(s","transition"]},
+      {label:"Markov property replaces Gt+1 by vπ(s')", k:["markov","only depends on s'","memoryless"]},
+      {label:"final equation", k:["r + γ","gamma v","vπ(s')"]},
+      {label:"γ comes from the return definition", k:["definition of the return","by definition"]}]},
+    { id:"P2", type:"proof", q:"Show that the Bellman expectation operator Tπ is a γ-contraction in the sup norm.", must:[
+      {label:"write (TπV)(s) − (TπV')(s)", k:["tπ","tv"]},
+      {label:"bound by γ · expectation of |V−V'|", k:["γ","gamma","expectation"]},
+      {label:"use sup norm bound on the difference", k:["sup","∞","infinity","maximum"]},
+      {label:"take sup over s", k:["sup","maximum over s"]},
+      {label:"Banach fixed point → unique vπ", k:["banach","unique","fixed point"]}]},
+    { id:"P3", type:"proof", q:"Prove the policy improvement theorem (greedy w.r.t. qπ is at least as good as π).", must:[
+      {label:"assumption qπ(s,π'(s)) ≥ vπ(s)", k:["qπ","assumption"]},
+      {label:"expand one step", k:["r + γ","one step"]},
+      {label:"recursion / monotonicity", k:["recurs","monoton","induct"]},
+      {label:"conclude vπ' ≥ vπ", k:["vπ'","at least","≥"]},
+      {label:"finite policies → termination / optimality", k:["terminat","finitely many","optimal"]}]},
+    { id:"P4", type:"proof", q:"Derive the policy gradient theorem from J(θ) = Στ Pθ(τ)R(τ).", must:[
+      {label:"differentiate the trajectory distribution", k:["pθ(τ)","trajectory"]},
+      {label:"log-derivative trick", k:["log","derivative trick","∇p = p"]},
+      {label:"factorize log Pθ(τ)", k:["factoriz","product","sum of logs"]},
+      {label:"environment and initial distribution do not depend on θ", k:["do not depend","vanish","zero"]},
+      {label:"result with ∇log πθ(At|St)Gt", k:["∇log π","grad log","score function"]}]},
+    { id:"P5", type:"proof", q:"Show that adding a state-dependent baseline keeps the policy gradient unbiased.", must:[
+      {label:"write the extra term E[∇log π · b(s)]", k:["b(s)","baseline"]},
+      {label:"sum over actions of π∇log π = ∇Σπ = 0", k:["zero","sum to zero","∇Σπ","cancels"]},
+      {label:"baseline must not depend on the action", k:["not depend on the action","independent of the action"]}]},
+    { id:"P6", type:"proof", q:"Derive the ELBO and show log p(x) = KL(q‖p(z|x)) + ELBO.", must:[
+      {label:"log p(x) = log ∫ p(x,z)dz", k:["integral","marginal"]},
+      {label:"introduce q(z|x) by multiply/divide", k:["q(z|x)","importance"]},
+      {label:"Jensen's inequality", k:["jensen","concave"]},
+      {label:"ELBO = Eq[log p(x,z) − log q]", k:["elbo"]},
+      {label:"KL decomposition, KL ≥ 0", k:["kl","kullback"]},
+      {label:"reconstruction minus KL to prior", k:["reconstruction","prior"]}]},
+    { id:"P7", type:"proof", q:"Show q(xt|x0) = N(√ᾱt x0, (1−ᾱt)I) by induction.", must:[
+      {label:"base case t=1", k:["base case","t=1"]},
+      {label:"reparameterized single step", k:["sqrt","reparameter","ε"]},
+      {label:"substitute hypothesis", k:["induct","substitut","hypothesis"]},
+      {label:"sum of two independent Gaussians", k:["gaussian","variance add","independent"]},
+      {label:"variance becomes 1 − ᾱt", k:["1 −","1-","abar","ᾱ"]}]},
+    { id:"P8", type:"proof", q:"Explain how the DDPM ELBO reduces to L_simple (noise MSE).", must:[
+      {label:"ELBO splits into T KL terms + reconstruction", k:["kl","t terms","decompos"]},
+      {label:"q(x_{t-1}|x_t,x0) is Gaussian and closed-form", k:["closed form","posterior","gaussian"]},
+      {label:"shared variance → KL = squared mean error", k:["squared","mse","mean"]},
+      {label:"reparameterize mean with εθ", k:["εθ","epsilon","predict the noise"]},
+      {label:"L_simple formula", k:["l_simple","simple","noise"]}]},
+    { id:"P9", type:"proof", q:"Derive the optimal discriminator of the GAN objective and the resulting JS form.", must:[
+      {label:"write V as an integral over x", k:["integral","p(x)","q(x)"]},
+      {label:"differentiate pointwise and set to zero", k:["derivative","d/d","set to zero"]},
+      {label:"D*(x) = p/(p+q)", k:["p/(p+q)","p + q"]},
+      {label:"substitute back", k:["substitut","plug"]},
+      {label:"obtain −2log2 + 2JS", k:["js","jensen","2 log 2","2log2"]}]},
+    { id:"P10", type:"proof", q:"State the Kantorovich–Rubinstein duality and explain why the Lipschitz constraint cannot be dropped.", must:[
+      {label:"W1 = sup over 1-Lipschitz f of Ep[f] − Eq[f]", k:["sup","lipschitz","e_p"]},
+      {label:"without constraint the sup is unbounded", k:["unbounded","scale","arbitrar"]},
+      {label:"constraint makes the dual tight", k:["tight","theorem","dual"]},
+      {label:"implementation: clipping or gradient penalty", k:["clip","penalty"]}]},
+    { id:"P11", type:"proof", q:"Derive DPO from the KL-regularized RLHF objective.", must:[
+      {label:"objective max E[r] − βKL(π‖πref)", k:["β","kl","regulariz"]},
+      {label:"closed-form optimum ∝ πref exp(r/β)", k:["exp","proportional","closed form"]},
+      {label:"invert to express r as β log ratio", k:["invert","log","ratio"]},
+      {label:"Bradley–Terry model", k:["bradley","sigmoid","σ"]},
+      {label:"final DPO loss", k:["log σ","dpo"]}]},
+    { id:"P12", type:"proof", q:"Show that max of noisy estimates is upward biased, and construct Double Q-learning.", must:[
+      {label:"E[max Q̂] ≥ max E[Q̂]", k:["jensen","max","bias"]},
+      {label:"overestimation grows with noise", k:["noise","overestimat","upward"]},
+      {label:"decouple selection and evaluation", k:["select","evaluat","decouple","separate"]},
+      {label:"two estimators QA and QB", k:["qa","qb","two"]},
+      {label:"target uses the other estimator", k:["other","qb(s'","cross"]}]},
+    { id:"P13", type:"proof", q:"Derive the n-step return and state the bias-variance trade-off as n grows.", must:[
+      {label:"sum of discounted rewards plus bootstrap", k:["sum","γ^k","bootstrap"]},
+      {label:"bootstraps from S_{t+n}", k:["t+n","n step"]},
+      {label:"n=1 recovers TD, n=∞ recovers MC", k:["n=1","td","monte carlo"]},
+      {label:"bias decreases, variance increases", k:["bias","variance"]}]},
+    { id:"P14", type:"proof", q:"Derive GAE from the λ-return and show the endpoints.", must:[
+      {label:"TD error definition", k:["δ","td error"]},
+      {label:"exponentially weighted sum of TD errors", k:["(γλ)","sum","weight"]},
+      {label:"λ=0 gives one-step advantage", k:["λ=0","one-step","single step"]},
+      {label:"λ=1 gives MC advantage", k:["λ=1","monte carlo","full return"]}]},
+    { id:"P15", type:"proof", q:"State the TRPO/CPI lower bound and explain each term.", must:[
+      {label:"surrogate Lπ(π')", k:["surrogate","l_π"]},
+      {label:"difference bounded via total variation", k:["total variation","tv"]},
+      {label:"bound with KL and 1/(1−γ)²", k:["kl","1−γ","4ε"]},
+      {label:"ε = max |A|", k:["ε","epsilon","advantage"]},
+      {label:"maximizing the lower bound gives monotone improvement", k:["monoton","guarantee","improve"]}]},
+    { id:"P16", type:"proof", q:"Explain the PPO clipped objective and why it is a pessimistic lower bound.", must:[
+      {label:"probability ratio rt", k:["ratio","πθ/πold","r_t"]},
+      {label:"clip to [1−ε, 1+ε]", k:["clip","1−ε"]},
+      {label:"min of clipped and unclipped", k:["min"]},
+      {label:"min ≤ unclipped → lower bound", k:["lower bound","≤","pessimistic"]},
+      {label:"zero gradient in the clipped region", k:["zero gradient","flat","no gradient"]}]},
+    { id:"P17", type:"proof", q:"Show Expected SARSA's target and prove it is unbiased for the policy's expectation.", must:[
+      {label:"target = R + γ Σ π(a|S')Q(S',a)", k:["sum","π(a|s')"]},
+      {label:"expectation over A' equals the sum", k:["expectation","equals"]},
+      {label:"variance lower than SARSA", k:["variance","lower"]},
+      {label:"supports off-policy without importance sampling", k:["off-policy","importance"]}]},
+    { id:"P18", type:"proof", q:"Derive the importance-sampling estimator for off-policy value estimation and its variance problem.", must:[
+      {label:"ratio of action probabilities", k:["π/b","ratio","ρ"]},
+      {label:"product over the trajectory", k:["product","telescop"]},
+      {label:"unbiased under coverage", k:["unbiased","coverage"]},
+      {label:"variance explodes with horizon", k:["variance","horizon","exponent"]},
+      {label:"weighted IS as the fix", k:["weighted","normaliz"]}]},
+    { id:"P19", type:"proof", q:"Prove policy evaluation converges geometrically under Tπ.", must:[
+      {label:"contraction inequality", k:["contraction","γ"]},
+      {label:"iterate: ‖Vk − vπ‖ ≤ γ^k‖V0 − vπ‖", k:["γ^k","geometric"]},
+      {label:"independent of initialization", k:["initialization","any v0"]}]},
+    { id:"P20", type:"proof", q:"Show that value iteration converges to v* using the contraction of T*.", must:[
+      {label:"T* is a γ-contraction", k:["t*","contraction"]},
+      {label:"unique fixed point v*", k:["fixed point","unique"]},
+      {label:"Bellman optimality equation", k:["optimality","max"]},
+      {label:"finite MDP → finite convergence in practice", k:["finite","terminat"]}]},
+    { id:"P21", type:"proof", q:"Derive the softmax policy gradient and explain why it needs no argmax.", must:[
+      {label:"π(a|s) = softmax(h(s,a))", k:["softmax","exp"]},
+      {label:"∇log π = ∇h − Σ π∇h", k:["∇h","gradient of h"]},
+      {label:"works for continuous / stochastic policies", k:["continuous","stochastic"]}]},
+    { id:"P22", type:"proof", q:"Derive the entropy-regularized policy gradient (soft actor-critic objective).", must:[
+      {label:"objective includes α·entropy", k:["entropy","α"]},
+      {label:"gradient gets an extra entropy term", k:["extra","entropy term"]},
+      {label:"soft value / soft Bellman equation", k:["soft","log-sum-exp","softmax over q"]}]},
+    { id:"P23", type:"proof", q:"Explain the derivation of the KV-cache memory formula and evaluate it for L=80, G=8, dh=128, T=8192, fp16.", must:[
+      {label:"2 for K and V", k:["2","k and v"]},
+      {label:"per layer, per KV head, per token", k:["layer","head","token"]},
+      {label:"multiply by bytes per element", k:["bytes","fp16","2 bytes"]},
+      {label:"≈2.68 GB", k:["2.68","2.7","2.6"]}]},
+    { id:"P24", type:"proof", q:"Why is attention divided by √dk? Give the variance argument.", must:[
+      {label:"dot product of independent unit-variance vectors has variance dk", k:["variance","dk"]},
+      {label:"logits grow like √dk", k:["sqrt","√"]},
+      {label:"softmax saturates → vanishing gradients", k:["saturat","vanish","gradient"]}]},
+    { id:"P25", type:"proof", q:"Derive the GRPO advantage and explain why no critic is needed.", must:[
+      {label:"group of G samples per prompt", k:["group","g samples"]},
+      {label:"baseline = group mean", k:["mean","baseline"]},
+      {label:"divide by group std", k:["std","standard deviation"]},
+      {label:"critic removed → memory saving", k:["critic","memory"]}]},
+    { id:"P26", type:"proof", q:"Derive the Gaussian KL to the standard normal.", must:[
+      {label:"KL definition as expectation of log ratio", k:["kl","log"]},
+      {label:"log of Gaussian densities", k:["−½","-1/2","log σ"]},
+      {label:"result ½Σ(μ²+σ²−1−logσ²)", k:["μ²","σ²","log σ"]}]},
+    { id:"P27", type:"proof", q:"Show that TD with function approximation is a semi-gradient and state the consequence.", must:[
+      {label:"target contains w", k:["target","w"]},
+      {label:"derivative of the target ignored", k:["ignore","not differentiate","drop"]},
+      {label:"not a true gradient of any objective", k:["not a gradient","no objective"]},
+      {label:"convergence lost → deadly triad", k:["diverge","unstable","triad"]}]},
+    { id:"P28", type:"proof", q:"Derive the CQL objective and explain what it prevents.", must:[
+      {label:"TD loss plus a regularizer", k:["td","regulariz"]},
+      {label:"push down Q on unseen actions", k:["unseen","ood","out-of-distribution","logsumexp"]},
+      {label:"prevents overestimation on OOD actions", k:["overestimat","extrapolat"]}]},
+    { id:"P29", type:"proof", q:"Explain why the return is a geometric series and how vπ relates to the discounted sum of rewards.", must:[
+      {label:"Gt = Σ γ^k R", k:["sum","γ^k"]},
+      {label:"expectation of the sum", k:["expectation"]},
+      {label:"for constant reward r, value = r/(1−γ)", k:["1/(1−γ)","r/(1"]}]},
+    { id:"P30", type:"proof", q:"Derive the bias of the max operator in DQN's target and how Double DQN removes it.", must:[
+      {label:"target max_a Q_{θ−}", k:["max","target network"]},
+      {label:"selection and evaluation use the same net", k:["same","one network"]},
+      {label:"Double: online selects, target evaluates", k:["online","select","evaluat"]},
+      {label:"bias reduced, variance roughly unchanged", k:["bias","variance"]}]},
+    { id:"P31", type:"proof", q:"Prove that entropy regularization makes the optimal policy a softmax of Q.", must:[
+      {label:"objective E[Q] + αH(π)", k:["entropy","α"]},
+      {label:"Lagrange / pointwise maximization over π", k:["lagrange","constraint","pointwise"]},
+      {label:"π* ∝ exp(Q/α)", k:["exp","softmax"]}]},
+    { id:"P32", type:"proof", q:"Explain the derivation of the DDPM sampling step from the reverse posterior.", must:[
+      {label:"q(x_{t-1}|x_t,x0) closed form", k:["closed form","posterior"]},
+      {label:"express x0 via xt and ε", k:["x0","ε","predict"]},
+      {label:"mean of the reverse step", k:["mean","μ"]},
+      {label:"add σt noise except at t=0", k:["noise","σ"]}]},
+
+    /* ---------- 构造 / 延伸（26） ---------- */
+    { id:"X1", type:"construct", q:"Extend Q-learning to n-step. Write the new target, say which updates are skipped, then give the next extension.", must:[
+      {label:"new target with n rewards and bootstrap at t+n", k:["sum","γ^n","t+n"]},
+      {label:"intermediate states are not updated", k:["skip","not update","delay"]},
+      {label:"next: λ-return or Double Q", k:["λ","lambda","double"]}]},
+    { id:"X2", type:"construct", q:"λ-return cannot be computed online. Construct the backward-view version and state the equivalence.", must:[
+      {label:"eligibility trace update E ← γλE + 1", k:["trace","γλ","e(s)"]},
+      {label:"update every state by αδE(s)", k:["δ","trace","all states"]},
+      {label:"backward view equals forward λ-return", k:["equivalent","same","forward"]}]},
+    { id:"X3", type:"construct", q:"Construct Double Q-learning, then explain how DQN implements it without extra networks.", must:[
+      {label:"two estimators, one selects one evaluates", k:["two","select","evaluat"]},
+      {label:"target R + γQ_B(S', argmax Q_A)", k:["argmax","qb","target"]},
+      {label:"DQN: online selects, target network evaluates", k:["online","target network"]}]},
+    { id:"X4", type:"construct", q:"Construct Expected SARSA from SARSA. What does it buy, and what breaks with continuous actions?", must:[
+      {label:"replace sampled A' by expectation over π", k:["expectation","sum over a","π(a|s')"]},
+      {label:"lower variance, no extra environment interaction", k:["variance","no extra"]},
+      {label:"continuous actions make the sum intractable", k:["continuous","integral","intractable"]}]},
+    { id:"X5", type:"construct", q:"Take REINFORCE and construct a version with a learned baseline, then a bootstrapped version.", must:[
+      {label:"subtract b(s) or V(s)", k:["baseline","b(s)","v(s)"]},
+      {label:"critic trained by TD", k:["critic","td"]},
+      {label:"advantage replaces the return", k:["advantage","δ","td error"]}]},
+    { id:"X6", type:"construct", q:"Construct a step-size-safe policy update, then a cheap first-order version.", must:[
+      {label:"surrogate objective with ratio", k:["surrogate","ratio"]},
+      {label:"KL trust region constraint", k:["kl","constraint","trust region"]},
+      {label:"PPO clipping as the cheap version", k:["clip","ppo"]}]},
+    { id:"X7", type:"construct", q:"Remove the critic from PPO. What replaces it, and when does that fail?", must:[
+      {label:"sample a group per prompt", k:["group","g samples"]},
+      {label:"group mean/std as baseline", k:["mean","std","baseline"]},
+      {label:"fails when rewards are not verifiable or G is small", k:["verifiable","small","noise"]}]},
+    { id:"X8", type:"construct", q:"Construct an exploration bonus that decays with visitation. Name the family and one failure mode.", must:[
+      {label:"count-based bonus 1/√N(s)", k:["count","1/","sqrt"]},
+      {label:"added to the reward", k:["bonus","reward"]},
+      {label:"fails in high-dimensional / continuous states", k:["high-dimensional","continuous","count"]}]},
+    { id:"X9", type:"construct", q:"Construct an off-policy correction for a replay buffer collected by an old policy.", must:[
+      {label:"importance ratio π/b", k:["ratio","π/b"]},
+      {label:"clip the ratio", k:["clip"]},
+      {label:"or use V-trace / Retrace", k:["v-trace","retrace","trace"]}]},
+    { id:"X10", type:"construct", q:"Construct Dyna from Q-learning. What breaks when the model is wrong?", must:[
+      {label:"learn p̂(s',r|s,a) from real transitions", k:["model","p̂"]},
+      {label:"run k simulated updates", k:["simulat","k updates"]},
+      {label:"model bias / exploitation", k:["model bias","exploit","wrong"]}]},
+    { id:"X11", type:"construct", q:"Construct a prioritized replay. What correction is required and why?", must:[
+      {label:"priority ∝ |TD error|^α", k:["priority","td error","α"]},
+      {label:"importance weight (1/P)^β", k:["importance","β","weight"]},
+      {label:"bias introduced by non-uniform sampling", k:["bias","non-uniform"]}]},
+    { id:"X12", type:"construct", q:"Construct Dueling Q-network. Why the mean subtraction?", must:[
+      {label:"Q = V + A − mean A", k:["v + a","mean","subtract"]},
+      {label:"identifiability: V and A not unique", k:["identifiab","not unique","degenerate"]},
+      {label:"better when actions are similar", k:["similar","many actions"]}]},
+    { id:"X13", type:"construct", q:"Construct WGAN from GAN, then fix its Lipschitz enforcement.", must:[
+      {label:"replace JS with Wasserstein-1 via critic", k:["wasserstein","critic","js"]},
+      {label:"Lipschitz constraint", k:["lipschitz"]},
+      {label:"weight clipping or gradient penalty", k:["clip","penalty"]}]},
+    { id:"X14", type:"construct", q:"Turn a VAE into a diffusion model. What is the key structural change?", must:[
+      {label:"T fixed encoder steps instead of one latent", k:["t steps","fixed","hierarch"]},
+      {label:"each step adds small Gaussian noise", k:["noise","small"]},
+      {label:"learn the reverse denoiser", k:["reverse","denois","ε"]}]},
+    { id:"X15", type:"construct", q:"Remove the reward model from RLHF. Write the resulting loss and what you give up.", must:[
+      {label:"closed-form relation r = β log(π/πref)", k:["log","β","ratio"]},
+      {label:"Bradley–Terry substitution", k:["sigmoid","bradley"]},
+      {label:"lose online exploration", k:["explor","offline"]}]},
+    { id:"X16", type:"construct", q:"Make an autoregressive LM able to fill in the middle. Two designs.", must:[
+      {label:"sentinel / span corruption training", k:["sentinel","span","mask"]},
+      {label:"diffusion over tokens / embeddings", k:["diffusion","denois"]},
+      {label:"trade-off: extra training or slower sampling", k:["slow","cost","steps"]}]},
+    { id:"X17", type:"construct", q:"Construct asynchronous DP and state the condition for convergence.", must:[
+      {label:"update one state at a time, in place", k:["one state","in place","asynchron"]},
+      {label:"any order, each state infinitely often", k:["any order","infinitely often"]},
+      {label:"γ<1 keeps the contraction", k:["γ<1","contraction"]}]},
+    { id:"X18", type:"construct", q:"Construct an offline RL method from Q-learning. What is the essential change?", must:[
+      {label:"constrain to the data support", k:["support","dataset"]},
+      {label:"penalize OOD actions (CQL) or regularize to BC", k:["cql","bc","penaliz"]},
+      {label:"prevents extrapolation error", k:["extrapolat","overestimat"]}]},
+    { id:"X19", type:"construct", q:"Give an off-policy TD method with a convergence guarantee under function approximation.", must:[
+      {label:"two-timescale update", k:["two-timescale","two timescale"]},
+      {label:"gradient TD / TDC", k:["gtd","tdc","gradient td"]},
+      {label:"learn the auxiliary w to correct the gradient", k:["auxiliar","correction","second"]}]},
+    { id:"X20", type:"construct", q:"Construct a policy-gradient method for continuous actions. What replaces the softmax?", must:[
+      {label:"Gaussian policy with mean and std", k:["gaussian","mean","std"]},
+      {label:"gradient through the density", k:["gradient","log π"]},
+      {label:"actor-critic with value baseline", k:["critic","baseline","advantage"]}]},
+    { id:"X21", type:"construct", q:"Construct curriculum-style reward shaping and state the risk.", must:[
+      {label:"add potential-based shaping F = γΦ(s') − Φ(s)", k:["potential","φ","shaping"]},
+      {label:"potential-based keeps optimal policy unchanged", k:["optimal","unchanged","invariant"]},
+      {label:"non-potential shaping can be gamed", k:["gamed","hack","suboptimal"]}]},
+    { id:"X22", type:"construct", q:"Construct a method that reduces variance of the policy gradient by using multiple samples.", must:[
+      {label:"average several trajectories", k:["average","multiple"]},
+      {label:"or use a learned value baseline", k:["baseline","value"]},
+      {label:"variance ~ 1/N", k:["1/n","n samples"]}]},
+    { id:"X23", type:"construct", q:"Extend DPO to a setting where preferences are noisy. What do you change?", must:[
+      {label:"label noise / temperature in the sigmoid", k:["noise","temperature","smooth"]},
+      {label:"or margin / IPO-style squared loss", k:["margin","ipo","squared"]},
+      {label:"keep the reference policy fixed", k:["reference","ref"]}]},
+    { id:"X24", type:"construct", q:"Construct a multi-agent extension of independent Q-learning. What new failure appears?", must:[
+      {label:"each agent learns its own Q", k:["each agent","independent"]},
+      {label:"environment becomes non-stationary", k:["non-stationary","moving","changes"]},
+      {label:"fix: centralized critic / CTDE", k:["centraliz","ctde","mixer"]}]},
+    { id:"X25", type:"construct", q:"Construct a memory-efficient attention by sharing KV heads. What is sacrificed?", must:[
+      {label:"group heads share one K/V", k:["share","group","gqa"]},
+      {label:"memory drops by the group factor", k:["memory","factor"]},
+      {label:"slight quality loss vs full MHA", k:["quality","loss","slight"]}]},
+    { id:"X26", type:"construct", q:"Construct a reward model that is robust to distribution shift. Name one technique.", must:[
+      {label:"ensemble / uncertainty penalty", k:["ensemble","uncertain"]},
+      {label:"KL to reference policy", k:["kl","reference"]},
+      {label:"or constrain updates to the data support", k:["support","constrain"]}]},
+
+    /* ---------- 计算（14） ---------- */
+    { id:"N1", type:"calc", q:"V(A)=0.5, γ=0.9, α=0.5, transition A→(r=1)→B with V(B)=0.8. Give the TD(0) update and the new V(A).", must:[
+      {label:"δ = 1 + 0.9·0.8 − 0.5 = 1.22", k:["1.22"]},
+      {label:"V(A) = 0.5 + 0.5·1.22", k:["0.5 +","0.5*","0.5×"]},
+      {label:"= 1.11", k:["1.11"]}]},
+    { id:"N2", type:"calc", q:"Same episode, first-visit MC: returns A→B→terminal (r=1, r=2), γ=0.9. Compute G and the new V(A) with α=0.5.", must:[
+      {label:"G = 1 + 0.9·2 = 2.8", k:["2.8"]},
+      {label:"V(A) = 0.5 + 0.5(2.8 − 0.5)", k:["2.3","0.5 +"]},
+      {label:"= 1.65", k:["1.65"]}]},
+    { id:"N3", type:"calc", q:"PPO with ε=0.2, A=2. Evaluate the clipped objective at r=0.5, 1.0, 1.5. Which has zero gradient?", must:[
+      {label:"r=0.5 → 1.0", k:["1.0","1"]},
+      {label:"r=1.0 → 2.0", k:["2.0","2"]},
+      {label:"r=1.5 → min(3.0,2.4)=2.4", k:["2.4"]},
+      {label:"r=1.5 is clipped → zero gradient", k:["1.5","zero","clip"]}]},
+    { id:"N4", type:"calc", q:"GAE with γ=0.9, λ=0.8; δ=(1.4, −0.55, 1.5). Compute Â0, Â1, Â2.", must:[
+      {label:"Â2 = 1.5", k:["1.5"]},
+      {label:"Â1 = −0.55 + 0.72·1.5 = 0.53", k:["0.53"]},
+      {label:"Â0 = 1.4 + 0.72·0.53 ≈ 1.78", k:["1.78","1.7816","1.782"]}]},
+    { id:"N5", type:"calc", q:"Importance ratio: π(a|s)=0.9, b(a|s)=0.1 for one step; another step π=0.2, b=0.4. Give the two-step ratio.", must:[
+      {label:"9 · 0.5 = 4.5", k:["4.5"]},
+      {label:"product of the two ratios", k:["product","multipl"]}]},
+    { id:"N6", type:"calc", q:"KL between N(μ,σ²) and N(0,1): μ=(0,1), σ=(1,0.5). Compute it.", must:[
+      {label:"terms: (1+log1−0−1)=0", k:["0"]},
+      {label:"second term ½(1+0.25−1−log0.25)", k:["log"]},
+      {label:"≈ 0.443", k:["0.44","0.443"]}]},
+    { id:"N7", type:"calc", q:"KV cache: L=80, G=8, dh=128, T=8192, fp16. Compute the memory.", must:[
+      {label:"2·L·G·dh·T", k:["2","l","g"]},
+      {label:"coefficient 2 for K and V and 2 bytes", k:["bytes","fp16"]},
+      {label:"≈2.68 GB", k:["2.68","2.7","2.5"]}]},
+    { id:"N8", type:"calc", q:"GRPO with group rewards (0.49, 0.51). Compute the two normalized advantages.", must:[
+      {label:"mean 0.5, std ≈0.01", k:["0.5","0.01"]},
+      {label:"advantage ≈ (−1, +1)", k:["-1","1","±1"]}]},
+    { id:"N9", type:"calc", q:"Bellman evaluation: state with one action, reward 1, γ=0.9, next state value 5. Compute v(s).", must:[
+      {label:"v = 1 + 0.9·5", k:["1 + 0.9","0.9*5","1+4.5"]},
+      {label:"= 5.5", k:["5.5"]}]},
+    { id:"N10", type:"calc", q:"Return over 3 steps with rewards 1, 2, 3 and γ=0.5. Compute G0.", must:[
+      {label:"1 + 0.5·2 + 0.25·3", k:["0.5","0.25"]},
+      {label:"= 2.75", k:["2.75"]}]},
+    { id:"N11", type:"calc", q:"ε-greedy exploration: 4 actions, ε=0.1. Give the probability of each non-greedy action.", must:[
+      {label:"ε/3", k:["ε/3","0.1/3","0.033"]},
+      {label:"≈ 0.0333", k:["0.033"]}]},
+    { id:"N12", type:"calc", q:"PPO ratio r=0.5 with A=−2, ε=0.2. Compute the objective and say whether it is clipped.", must:[
+      {label:"unclipped −1.0, clipped −1.6", k:["-1","-1.6"]},
+      {label:"min = −1.6, min branch active", k:["-1.6","min"]}]},
+    { id:"N13", type:"calc", q:"Discounting: how much weight does a reward 10 steps away get with γ=0.99 and γ=0.9?", must:[
+      {label:"0.99^10 ≈ 0.904", k:["0.904","0.90"]},
+      {label:"0.9^10 ≈ 0.349", k:["0.349","0.35"]}]},
+    { id:"N14", type:"calc", q:"Attention cost: T=2048, d=1024. Give the order of magnitude of the T²d term (in multiples of 10^9).", must:[
+      {label:"T² = 4.2M", k:["4.2","4,194,304","4million"]},
+      {label:"×d ≈ 4.3e9", k:["4.3","4e9","4.3e9"]}]}
+  ];
+
+
+  /* ============ 中文题干（与 BANK 一一对应） ============ */
+  var ZH = {
+    C1:"解释 on-policy 与 off-policy learning 的区别。",
+    C2:"为什么 Q-learning 是 off-policy、SARSA 是 on-policy？指出更新式里决定这一点的那一项。",
+    C3:"MC 与 TD(0)：哪个有偏、哪个方差更大？为什么？",
+    C4:"为什么 DP 需要模型，而 MC 不需要？",
+    C5:"deadly triad 是什么？为什么三者单独出现都无害？",
+    C6:"model-free 与 model-based RL 的区别是什么？Dyna 加了什么？",
+    C7:"为什么 Bellman 方程里会出现折扣因子 γ？",
+    C8:"为什么策略梯度里减去 baseline 不会引入偏差？",
+    C9:"VAE 与 diffusion 的目标函数在结构上是什么关系？",
+    C10:"GAN 与 WGAN：原始 GAN 目标到底哪里失效？被什么取代？",
+    C11:"TRPO 与 PPO 各自怎么处理步长？代价是什么？",
+    C12:"PPO 与 GRPO：GRPO 去掉了什么？用什么替代？",
+    C13:"RLHF 与 DPO：DPO 消掉了什么？又失去了什么？",
+    C14:"自回归 LM 与 diffusion LM：各说一个优点和一个代价。",
+    C15:"offline RL 与 off-policy RL 是两个不同维度，解释一下。",
+    C16:"TD(λ) 与 GAE 里的 λ 控制什么？给出两个端点。",
+    C17:"DQN 为什么需要 target network？experience replay 又加了什么？",
+    C18:"为什么 self-attention 是 O(T²d)？KV cache 存的是什么？",
+    P1:"从 Gt = Rt+1 + γGt+1 推导 Bellman 期望方程 vπ(s)。",
+    P2:"证明 Bellman 期望算子 Tπ 在上确界范数下是 γ-压缩。",
+    P3:"证明策略改进定理：对 qπ 取贪心的策略不劣于 π。",
+    P4:"从 J(θ)=Στ Pθ(τ)R(τ) 推导策略梯度定理。",
+    P5:"证明加一个只依赖状态的 baseline 不改变策略梯度的期望（无偏）。",
+    P6:"推导 ELBO，并说明 log p(x) = KL(q‖p(z|x)) + ELBO。",
+    P7:"用归纳法证明 q(xt|x0) = N(√ᾱt·x0, (1−ᾱt)I)。",
+    P8:"说明 DDPM 的 ELBO 如何化简成 L_simple（噪声 MSE）。",
+    P9:"推导 GAN 的最优判别器，以及代回后得到的 JS 形式。",
+    P10:"写出 Kantorovich–Rubinstein 对偶，并解释为什么 Lipschitz 约束不能去掉。",
+    P11:"从 KL 正则的 RLHF 目标推导 DPO。",
+    P12:"说明噪声估计的 max 为什么向上偏，并构造 Double Q-learning。",
+    P13:"推导 n-step return，并说明 n 变大时的偏差-方差权衡。",
+    P14:"从 λ-return 推导 GAE，并给出两个端点。",
+    P15:"写出 TRPO/CPI 的下界，并解释每一项。",
+    P16:"解释 PPO 的 clip 目标，以及为什么它是偏保守的下界。",
+    P17:"写出 Expected SARSA 的目标，并说明它对策略期望是无偏的。",
+    P18:"推导 off-policy 的重要性采样估计，并说明它的方差问题。",
+    P19:"证明策略评估在 Tπ 下几何收敛。",
+    P20:"用 T* 的压缩性证明值迭代收敛到 v*。",
+    P21:"推导 softmax 策略梯度，并说明为什么不需要 argmax。",
+    P22:"推导熵正则策略梯度（soft actor-critic 的目标）。",
+    P23:"解释 KV-cache 显存公式，并用 L=80, G=8, dh=128, T=8192, fp16 算出结果。",
+    P24:"为什么 attention 要除以 √dk？用方差论证。",
+    P25:"推导 GRPO 的优势，并解释为什么不需要 critic。",
+    P26:"推导对角高斯到标准正态的 KL。",
+    P27:"说明带函数逼近的 TD 为什么是半梯度，后果是什么。",
+    P28:"推导 CQL 目标，并说明它防的是什么。",
+    P29:"说明回报为什么是几何级数，以及 vπ 与折扣奖励和的关系。",
+    P30:"推导 DQN target 里 max 的偏差，以及 Double DQN 如何去掉它。",
+    P31:"证明熵正则下的最优策略是 Q 的 softmax。",
+    P32:"解释 DDPM 采样步（反向后验）的推导。",
+    X1:"把 Q-learning 扩展到 n-step：写新 target、说明哪些更新被跳过，再给出下一步扩展。",
+    X2:"λ-return 不能在线计算。构造它的 backward view，并说明与 forward 的等价性。",
+    X3:"构造 Double Q-learning，再说明 DQN 如何不加网络实现它。",
+    X4:"从 SARSA 构造 Expected SARSA。它换来什么？连续动作时哪里会坏？",
+    X5:"以 REINFORCE 为起点，构造带学习 baseline 的版本，再构造自举版本。",
+    X6:"构造一个步长安全的策略更新，再给它一个便宜的一阶版本。",
+    X7:"把 PPO 的 critic 去掉。用什么替代？什么时候会失效？",
+    X8:"构造一个随访问次数衰减的探索奖励。说出方法家族和一个失效场景。",
+    X9:"为旧策略收集的 replay buffer 构造 off-policy 修正。",
+    X10:"从 Q-learning 构造 Dyna。模型不准时会坏在哪？",
+    X11:"构造 prioritized replay。需要什么修正？为什么？",
+    X12:"构造 Dueling Q 网络。为什么要减均值？",
+    X13:"从 GAN 构造 WGAN，再修补它的 Lipschitz 约束。",
+    X14:"把 VAE 变成 diffusion。关键结构改动是什么？",
+    X15:"去掉 RLHF 的奖励模型。写出得到的损失，以及失去了什么。",
+    X16:"让自回归 LM 能填中间。给两种设计。",
+    X17:"构造异步 DP，并说明收敛条件。",
+    X18:"从 Q-learning 构造一个 offline RL 方法。本质改动是什么？",
+    X19:"给出一个在函数逼近下仍有收敛保证的 off-policy TD 方法。",
+    X20:"构造连续动作的策略梯度方法。什么替代了 softmax？",
+    X21:"构造课程式 reward shaping，并说明风险。",
+    X22:"构造一个用多样本降低策略梯度方差的方法。",
+    X23:"把 DPO 扩展到偏好有噪声的情形，要改什么？",
+    X24:"构造 independent Q-learning 的多智能体扩展。会出现什么新失效？",
+    X25:"构造一个共享 KV 的省显存 attention。牺牲了什么？",
+    X26:"构造一个对分布漂移稳健的奖励模型。说一个技术。",
+    N1:"V(A)=0.5，γ=0.9，α=0.5，转移 A→(r=1)→B，V(B)=0.8。给 TD(0) 更新与新的 V(A)。",
+    N2:"同一回合，first-visit MC：A→B→terminal（r=1, r=2），γ=0.9。求 G 与 α=0.5 时新的 V(A)。",
+    N3:"PPO，ε=0.2，A=2。算 r=0.5、1.0、1.5 时的 clip 目标值。哪个梯度为零？",
+    N4:"GAE，γ=0.9，λ=0.8，δ=(1.4, −0.55, 1.5)。求 Â0、Â1、Â2。",
+    N5:"重要性采样比：一步 π(a|s)=0.9、b(a|s)=0.1；另一步 π=0.2、b=0.4。给两步的乘积。",
+    N6:"N(μ,σ²) 到 N(0,1) 的 KL：μ=(0,1)，σ=(1,0.5)。算出来。",
+    N7:"KV cache：L=80、G=8、dh=128、T=8192、fp16。算显存。",
+    N8:"GRPO，组内奖励 (0.49, 0.51)。算两个归一化优势。",
+    N9:"Bellman 评估：单动作，r=1，γ=0.9，下一状态价值 5。求 v(s)。",
+    N10:"三步奖励 1、2、3，γ=0.5。求 G0。",
+    N11:"ε-greedy，4 个动作，ε=0.1。每个非贪心动作的概率是多少？",
+    N12:"PPO，r=0.5，A=−2，ε=0.2。算目标值，并说明是否被 clip。",
+    N13:"折扣：γ=0.99 与 γ=0.9 时，10 步之后的奖励权重分别是多少？",
+    N14:"Attention 成本：T=2048、d=1024。给出 T²d 项的量级（×10⁹）。"
+  };
+
+  /* ============ 状态 ============ */
+  var KEY = "sta3145_coach_v2";
+  var S = { mastery:{}, seen:{}, asked:0, current:null, lastId:null, history:[] };
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) { var o = JSON.parse(raw); if (o && o.mastery) S = Object.assign(S, o); }
+  } catch (e) {}
+
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify({mastery:S.mastery, seen:S.seen, asked:S.asked})); } catch(e){} }
+  function norm(s){ return (s||"").toLowerCase().replace(/\s+/g," ").replace(/[’‘]/g,"'"); }
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+  /* ============ 判分 ============ */
+  function gradeByKeywords(item, answer){
+    var a = norm(answer);
+    var hit = [], miss = [];
+    item.must.forEach(function(m){
+      var ok = m.k.some(function(k){ return a.indexOf(norm(k)) !== -1; });
+      (ok ? hit : miss).push(m.label);
+    });
+    var score = item.must.length ? hit.length / item.must.length : 0;
+    return { score: score, hit: hit, miss: miss, comment:"" };
+  }
+
+  /* ============ LLM 判分（可选） ============ */
+  function llmCfg(){
+    return {
+      on: localStorage.getItem("sta3145_llm_on") === "1",
+      base: localStorage.getItem("sta3145_llm_base") || "https://api.openai.com/v1",
+      model: localStorage.getItem("sta3145_llm_model") || "gpt-4o-mini",
+      key: localStorage.getItem("sta3145_llm_key") || ""
+    };
+  }
+
+  function gradeByLLM(item, answer, imageData){
+    var cfg = llmCfg();
+    if (!cfg.on || !cfg.key || !cfg.base) return Promise.resolve(null);
+    var zh = ZH[item.id] || "";
+    var sys = "You are a strict TA grading a reinforcement-learning exam answer. " +
+      "Grade only against the checklist. If an image of handwritten work is supplied, " +
+      "read the equations and derivations in the image and grade those; also accept " +
+      "abbreviations and non-native English. Return compact JSON: " +
+      '{"matched":[indices of checklist items clearly present],"comment":"one or two sentences of feedback in Chinese"}';
+    var user = "QUESTION (English):\n" + item.q + "\n" +
+      (zh ? "\nQUESTION (Chinese):\n" + zh + "\n" : "") +
+      "\nCHECKLIST:\n" +
+      item.must.map(function(m,i){ return (i+1)+". "+m.label; }).join("\n") +
+      "\n\nSTUDENT ANSWER" + (imageData ? " (see attached photo of handwritten work)" : "") + ":\n" +
+      (answer || "(no typed text — grade the attached image)");
+    var content = imageData
+      ? [{ type:"text", text: user }, { type:"image_url", image_url:{ url: imageData } }]
+      : user;
+    return fetch(cfg.base.replace(/\/$/,"") + "/chat/completions", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json", "Authorization":"Bearer " + cfg.key },
+      body: JSON.stringify({
+        model: cfg.model,
+        temperature: 0,
+        messages:[{role:"system",content:sys},{role:"user",content:content}]
+      })
+    }).then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function(j){
+        var txt = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content || "";
+        var m = txt.match(/\{[\s\S]*\}/);
+        if (!m) throw new Error("no json");
+        var o = JSON.parse(m[0]);
+        var idx = (o.matched || []).map(function(n){ return n - 1; });
+        var hit = [], miss = [];
+        item.must.forEach(function(mm, i){ (idx.indexOf(i) !== -1 ? hit : miss).push(mm.label); });
+        return { score: item.must.length ? hit.length / item.must.length : 0,
+                 hit: hit, miss: miss, comment: o.comment || "", llm: true };
+      })
+      .catch(function(){ return null; });
+  }
+
+  /* ============ 出题 ============ */
+  function poolOf(type){ return BANK.filter(function(x){ return x.type === type; }); }
+
+  function pickType(){
+    var r = Math.random(), acc = 0;
+    for (var t in TYPES){ acc += TYPES[t]; if (r <= acc) return t; }
+    return "proof";
+  }
+
+  function masteryOf(id){
+    var m = S.mastery[id];
+    return (typeof m === "number") ? m : null;
+  }
+
+  function pickQuestion(){
+    var type = pickType();
+    var pool = poolOf(type);
+    // 按掌握度排序，取最弱的 40% 随机抽
+    var scored = pool.map(function(it){
+      var m = masteryOf(it.id);
+      return { it: it, m: (m === null ? -1 : m) };   // -1 = 从未作答，优先
+    }).sort(function(a,b){ return a.m - b.m; });
+    var cut = Math.max(1, Math.ceil(scored.length * 0.4));
+    var cand = scored.slice(0, cut).map(function(x){ return x.it; })
+                     .filter(function(it){ return it.id !== S.lastId; });
+    if (!cand.length) cand = pool;
+    var q = cand[Math.floor(Math.random() * cand.length)];
+    S.lastId = q.id;
+    return q;
+  }
+
+  /* ============ 预估分 ============ */
+  function predict(){
+    var out = {}, total = 0, coverN = 0, answeredN = 0;
+    for (var t in TYPES){
+      var pool = poolOf(t), sum = 0, n = 0;
+      pool.forEach(function(it){
+        if (masteryOf(it.id) !== null) { sum += masteryOf(it.id); n++; }
+      });
+      out[t] = n ? sum / n : 0;
+      total += TYPES[t] * out[t];
+      coverN += n; answeredN += pool.length;
+    }
+    return { score: Math.round(total * 100), byType: out,
+             coverage: answeredN ? coverN / answeredN : 0, answered: coverN };
+  }
+
+  function renderStats(){
+    var p = predict();
+    document.getElementById("cbScore").textContent = p.score;
+    document.getElementById("cbFill").style.width = Math.min(100, p.score) + "%";
+    document.getElementById("cbCover").textContent = "覆盖 " + Math.round(p.coverage * 100) + "%";
+    document.getElementById("cbCount").textContent = "已答 " + p.answered + " / " + BANK.length + " 题";
+    document.getElementById("cbC").textContent = Math.round(p.byType.concept * 100);
+    document.getElementById("cbP").textContent = Math.round(p.byType.proof * 100);
+    document.getElementById("cbX").textContent = Math.round(p.byType.construct * 100);
+    var ok = p.score >= 80 && p.coverage >= 0.5;
+    document.getElementById("cbTarget").textContent = ok ? "🎯 达标" : "目标 80";
+    document.getElementById("cbTarget").style.color = ok ? "var(--green)" : "";
+  }
+
+  /* ============ 聊天 UI ============ */
+  var log = document.getElementById("chatlog");
+  var ta = document.getElementById("answer");
+  var submitBtn = document.getElementById("submitBtn");
+  var skipBtn = document.getElementById("skipBtn");
+  var nextBtn = document.getElementById("nextBtn");
+
+  function bubble(role, html){
+    var d = document.createElement("div");
+    d.className = "msg " + role;
+    d.innerHTML = html;
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+    return d;
+  }
+
+  /* ============ 图片上传（手写） ============ */
+  var pendingImage = null;
+  var imgInput = document.getElementById("imgInput");
+  var imgPrev = document.getElementById("imgprev");
+  var imgShow = document.getElementById("imgshow");
+  var imgNote = document.getElementById("imgnote");
+
+  function visionReady(){ var c = llmCfg(); return !!(c.on && c.key && c.base); }
+
+  function clearImage(){
+    pendingImage = null;
+    if (imgShow) imgShow.removeAttribute("src");
+    if (imgPrev) imgPrev.hidden = true;
+    if (imgInput) imgInput.value = "";
+    if (imgNote){
+      imgNote.textContent = "手写照片需要视觉模型 → 在 16.1 填入 gpt-4o / gemini 等";
+      imgNote.className = "imgnote";
+    }
+  }
+
+  function compressImage(file, cb){
+    var url = URL.createObjectURL(file);
+    var im = new Image();
+    im.onload = function(){
+      var max = 1400;
+      var sc = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+      var cv = document.createElement("canvas");
+      cv.width = Math.max(1, Math.round(im.naturalWidth * sc));
+      cv.height = Math.max(1, Math.round(im.naturalHeight * sc));
+      var ctx = cv.getContext("2d");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(im, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      cb(cv.toDataURL("image/jpeg", 0.85));
+    };
+    im.onerror = function(){ URL.revokeObjectURL(url); cb(null); };
+    im.src = url;
+  }
+
+  if (imgInput) imgInput.addEventListener("change", function(){
+    var f = imgInput.files && imgInput.files[0];
+    if (!f) return;
+    if (!/^image\//.test(f.type)) { alert("请选择图片文件"); return; }
+    compressImage(f, function(d){
+      if (!d) { alert("图片读取失败"); return; }
+      pendingImage = d;
+      imgShow.src = d; imgPrev.hidden = false;
+      if (visionReady()){
+        imgNote.textContent = "已附加，将交给视觉模型批改";
+        imgNote.className = "imgnote";
+      } else {
+        imgNote.textContent = "⚠ 未开启 LLM：图片无法离线判分，先在 16.1 填入支持视觉的模型";
+        imgNote.className = "imgnote warn";
+      }
+    });
+  });
+  var imgClearBtn = document.getElementById("imgclear");
+  if (imgClearBtn) imgClearBtn.addEventListener("click", clearImage);
+
+  function askNext(){
+    S.current = pickQuestion();
+    S.asked++;
+    var typeName = { concept:"개념", proof:"증명", construct:"구성/확장", calc:"계산" }[S.current.type] || S.current.type;
+    var zh = ZH[S.current.id] || "";
+    bubble("bot",
+      '<div class="msg-tag">' + typeName + ' · ' + S.current.id + '</div>' +
+      (zh ? '<div class="msg-q zh">' + esc(zh) + '</div>' : '') +
+      '<div class="msg-q en">' + esc(S.current.q) + '</div>');
+    ta.value = ""; clearImage(); ta.focus();
+    submitBtn.disabled = false; skipBtn.disabled = false; nextBtn.disabled = true;
+  }
+
+  function feedback(res){
+    var pct = Math.round(res.score * 100);
+    var cls = pct >= 80 ? "good" : (pct >= 50 ? "mid" : "bad");
+    var html = '<div class="fb ' + cls + '"><div class="fb-head">' + pct + ' / 100' +
+      (res.llm ? ' <span class="fb-tag">LLM</span>' : '') + '</div>';
+    if (res.hit.length) html += '<div class="fb-ok">✓ ' + res.hit.map(esc).join("<br>✓ ") + '</div>';
+    if (res.miss.length) html += '<div class="fb-miss">✗ ' + res.miss.map(esc).join("<br>✗ ") + '</div>';
+    if (res.comment) html += '<div class="fb-cmt">' + esc(res.comment) + '</div>';
+    html += '<div class="fb-hint">下一轮会再考这题，直到稳定 ≥ 80。</div></div>';
+    bubble("bot", html);
+  }
+
+  function record(item, score){
+    var prev = masteryOf(item.id);
+    var m = (prev === null) ? score : (0.6 * prev + 0.4 * score);
+    S.mastery[item.id] = Math.max(0, Math.min(1, m));
+    S.seen[item.id] = (S.seen[item.id] || 0) + 1;
+    save(); renderStats();
+  }
+
+  function doSubmit(){
+    if (!S.current) return;
+    var ans = ta.value.trim();
+    var img = pendingImage;
+    if (!ans && !img) { ta.focus(); return; }
+    var item = S.current;
+
+    var meHtml = '';
+    if (ans) meHtml += esc(ans);
+    if (img) meHtml += (ans ? '<br>' : '') + '<img class="me-img" src="' + img + '" alt="handwritten">';
+    bubble("me", meHtml);
+
+    if (img && !visionReady()){
+      bubble("bot", '<div class="fb bad"><div class="fb-head">图片需要视觉模型</div>' +
+        '<div class="fb-cmt">离线关键词判分读不了图片。请打开 <strong>16.1 LLM 设置</strong>，填入一个支持图片的模型（<code>gpt-4o-mini</code> / <code>gpt-4o</code> / <code>gemini-2.5-flash</code> / <code>qwen-vl-max</code> 等）并勾选「启用」。<br>不填也可以：把步骤<strong>打成文字</strong>提交，同样能判分。</div></div>');
+      return;
+    }
+
+    submitBtn.disabled = true; skipBtn.disabled = true;
+
+    gradeByLLM(item, ans, img).then(function(res){
+      if (!res){
+        if (img){
+          bubble("bot", '<div class="fb bad"><div class="fb-head">图片批改失败</div>' +
+            '<div class="fb-cmt">模型调用失败或该模型不支持图片（HTTP 错误 / 没有返回 JSON）。检查模型名是否为视觉模型、Key 是否有额度。这次<strong>不计分</strong>，可以重试或改成打字提交。</div></div>');
+          submitBtn.disabled = false; skipBtn.disabled = false;
+          return;
+        }
+        res = gradeByKeywords(item, ans);
+      }
+      record(item, res.score);
+      feedback(res);
+      nextBtn.disabled = false;
+      if (document.getElementById("autoNext").checked) setTimeout(askNext, 1200);
+    });
+  }
+
+  submitBtn.addEventListener("click", doSubmit);
+  skipBtn.addEventListener("click", function(){
+    if (!S.current) return;
+    var item = S.current;
+    bubble("me", '<em>（不会，看要点）</em>');
+    record(item, 0);
+    feedback({ score:0, hit:[], miss:item.must.map(function(m){ return m.label; }),
+               comment:"" });
+    nextBtn.disabled = false;
+  });
+  nextBtn.addEventListener("click", askNext);
+  ta.addEventListener("keydown", function(e){
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); doSubmit(); }
+  });
+
+  document.getElementById("cbReset").addEventListener("click", function(){
+    if (!confirm("清空掌握度与进度？")) return;
+    S.mastery = {}; S.seen = {}; S.asked = 0; S.lastId = null;
+    localStorage.removeItem(KEY);
+    log.innerHTML = ""; renderStats(); askNext();
+  });
+
+  /* ============ LLM 设置 ============ */
+  var llmEls = {
+    base: document.getElementById("llmBase"), model: document.getElementById("llmModel"),
+    key: document.getElementById("llmKey"), on: document.getElementById("llmOn"),
+    status: document.getElementById("llmStatus")
+  };
+  (function initLLM(){
+    var c = llmCfg();
+    llmEls.base.value = c.base; llmEls.model.value = c.model;
+    llmEls.key.value = c.key; llmEls.on.checked = c.on;
+    if (c.on && c.key) llmEls.status.textContent = "已启用：" + c.model;
+  })();
+  document.getElementById("llmSave").addEventListener("click", function(){
+    localStorage.setItem("sta3145_llm_base", llmEls.base.value.trim());
+    localStorage.setItem("sta3145_llm_model", llmEls.model.value.trim());
+    localStorage.setItem("sta3145_llm_key", llmEls.key.value.trim());
+    localStorage.setItem("sta3145_llm_on", llmEls.on.checked ? "1" : "0");
+    llmEls.status.textContent = llmEls.on.checked ? "已保存并启用：" + llmEls.model.value : "已保存（未启用）。";
+  });
+  document.getElementById("llmClear").addEventListener("click", function(){
+    localStorage.removeItem("sta3145_llm_key");
+    localStorage.removeItem("sta3145_llm_on");
+    llmEls.key.value = ""; llmEls.on.checked = false;
+    llmEls.status.textContent = "Key 已清除。";
+  });
+  document.getElementById("llmTest").addEventListener("click", function(){
+    var c = { base: llmEls.base.value.trim(), model: llmEls.model.value.trim(), key: llmEls.key.value.trim() };
+    llmEls.status.textContent = "测试中…";
+    fetch(c.base.replace(/\/$/,"") + "/chat/completions", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json", "Authorization":"Bearer " + c.key },
+      body: JSON.stringify({ model:c.model, max_tokens:8, messages:[{role:"user",content:"ping"}] })
+    }).then(function(r){
+      llmEls.status.textContent = r.ok ? "连接成功。" : ("失败：HTTP " + r.status + "（检查 Key / 模型名）");
+    }).catch(function(e){ llmEls.status.textContent = "失败：" + e.message; });
+  });
+
+  /* ============ 启动 ============ */
+  renderStats();
+  bubble("bot", '<div class="msg-q">准备好就用英文答。每题 3~8 分钟，答完自动判分并换下一题。<br>先来一题热身 👇</div>');
+  askNext();
+})();
+</script>
+
+<style>
+.coachbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;
+  background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:18px 0}
+.cb-main{min-width:240px;flex:1}
+.cb-score{font-size:13px;color:var(--muted)}
+.cb-score b{font-size:26px;color:var(--accent);font-variant-numeric:tabular-nums}
+.cb-score span{font-size:13px;color:var(--muted)}
+.cb-track{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 4px}
+.cb-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--green));transition:width .3s}
+.cb-meta{font-size:12px;color:var(--muted)}
+.cb-types{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.cb-types span{border:1px solid var(--line);border-radius:20px;padding:3px 10px}
+.cb-types b{color:var(--fg);font-variant-numeric:tabular-nums}
+.coach{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;margin:8px 0 22px}
+.chatlog{height:52vh;max-height:560px;min-height:340px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}
+.msg{max-width:88%;padding:10px 14px;border-radius:12px;font-size:14.5px;line-height:1.75}
+.msg.bot{background:var(--card);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.me{background:var(--accent-soft);border:1px solid var(--accent);align-self:flex-end;border-bottom-right-radius:4px;white-space:pre-wrap}
+.msg-tag{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--accent);margin-bottom:4px}
+.msg-q{font-size:15px}
+.fb{margin-top:8px;border-radius:9px;padding:10px 12px;font-size:13.8px;line-height:1.7}
+.fb.good{background:var(--green-soft);border:1px solid var(--green)}
+.fb.mid{background:var(--amber-soft);border:1px solid var(--amber)}
+.fb.bad{background:var(--red-soft);border:1px solid var(--red)}
+.fb-head{font-weight:700;font-size:15px;margin-bottom:6px}
+.fb-tag{font-size:10px;background:var(--accent);color:#fff;border-radius:4px;padding:1px 5px;vertical-align:2px}
+.fb-ok{color:var(--green)}
+.fb-miss{color:var(--red);margin-top:4px}
+.fb-cmt{margin-top:6px;color:var(--fg)}
+.fb-hint{margin-top:6px;font-size:12px;color:var(--muted)}
+.composer{border-top:1px solid var(--line);padding:12px;background:var(--card)}
+.composer textarea{width:100%;box-sizing:border-box;resize:vertical;font:inherit;font-size:14.5px;
+  padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.composer-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.composer-btns button{font:inherit;font-size:13px;padding:6px 14px;border-radius:7px;cursor:pointer;
+  border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.composer-btns button:hover{border-color:var(--accent);color:var(--accent)}
+.composer-btns button:disabled{opacity:.45;cursor:not-allowed}
+.composer-btns .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.composer-btns .btn-primary:hover{color:#fff;filter:brightness(1.08)}
+.auto{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.imgzone{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:9px}
+.imgpick{font-size:13px;padding:6px 14px;border-radius:7px;border:1px dashed var(--line);cursor:pointer;color:var(--muted)}
+.imgpick:hover{border-color:var(--accent);color:var(--accent)}
+.imgprev{display:inline-flex;align-items:center;gap:7px}
+.imgprev[hidden]{display:none}
+.imgprev img{max-height:62px;max-width:118px;border-radius:6px;border:1px solid var(--line);object-fit:cover}
+.imgprev button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:50%;width:22px;height:22px;cursor:pointer;line-height:1;padding:0}
+.imgnote{font-size:12px;color:var(--muted)}
+.imgnote.warn{color:var(--amber)}
+.me-img{max-width:100%;max-height:250px;border-radius:8px;margin-top:8px;border:1px solid var(--line)}
+.msg-q.zh{font-weight:600;margin-bottom:5px}
+.msg-q.en{color:var(--muted);font-size:13.8px;line-height:1.65}
+input.wide{width:100%;box-sizing:border-box;padding:7px 10px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px}
+@media(max-width:700px){.chatlog{height:52vh}.msg{max-width:96%}}
+</style>
+
+<hr>
+<p class="kv" style="text-align:center">STA3145 期末 2026-12-09 · 本页覆盖 16 份讲义全部知识点 + 144 道分章模拟题 + 考试情报 + 90 题口试教练<br>
+配套：<code>04_预测题_计算篇.md</code> · <code>05_预测题_概念篇.md</code> · <code>08_模拟题_分章_서술형.md</code> · <code>09_考试情报_最终版.md</code> · <code>10/11_全真模拟_英文.md</code> · <code>12_延伸构造题_英文.md</code> · <code>真题/</code>（6 份外校期末）</p>
 </article>
 </main>
 </div>
