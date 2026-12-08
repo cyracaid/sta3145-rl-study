@@ -4707,10 +4707,11 @@ flowchart LR
 <p class="lede">来源：<strong>最后一节课录音</strong>（课程名「CFG-RL 实验与 AI 时代项目创新」）+ 教授现场答疑 + 2024–2025 修课评价 + orientation p.5。这一节不讲知识点，只决定<strong>还剩 48 小时背什么、练什么、怎么写</strong>。</p>
 
 <div class="warn">
-<span class="bt">先看这一条：考试形式比想象的具体</span>
-<p>不是「随便写几段论述」。按录音和笔记估计为 <strong>约 9 题 / 60 分钟 / 其中约 2 题是公式推导 / 按解题过程给分 / 只能用英文或韩文其中一种作答</strong>。教授原话：</p>
-<p>「수식은 설명을 했는데 수식 유도는 설명 안 했다. 그건 나올 수 있어요.」<br>
-——公式课上讲了，但<strong>推导没讲</strong>。<strong>那个可以考。</strong></p>
+<span class="bt">先看这一条：这是「证明卷」，不是「论述卷」</span>
+<p>结合最后一节课录音 + <strong>本人 12/08 考试备忘</strong>，真实形态是：<strong>1 题送分概念 + 4~5 题数式理解/证明 + 3~4 题 intuition 构造</strong>，60 分钟，闭卷，解题过程占分，<strong>只能用英文或韩文其中一种</strong>。</p>
+<p>录音原话：「수식은 설명을 했는데 수식 유도는 설명 안 했다. 그건 나올 수 있어요.」<br>
+备忘原话：「수식적 이해, 증명 <strong>4~5</strong>（웬만하면 <strong>슬라이드 그대로</strong>）」<br>
+—— 一半分数在 4~5 个幻灯片推导上，而且<strong>基本照抄幻灯片</strong>，不会自创。</p>
 </div>
 
 <h3 id="s14-1">14.1 一页速览</h3>
@@ -4721,7 +4722,8 @@ flowchart LR
 <tr><td>日期</td><td><strong>2026-12-09（周三）</strong></td><td>确定</td></tr>
 <tr><td>时长</td><td><strong>60 分钟</strong>（录音里出现过「30 분」，与笔记冲突 → 按 60 分钟准备、按 45 分钟练）</td><td>中</td></tr>
 <tr><td>题量</td><td><strong>约 9 题</strong>（教授先说 8 题，后说「做到 12 题会太多」）</td><td>高</td></tr>
-<tr><td>其中推导</td><td><strong>约 2 题</strong>，以<strong>讲义幻灯片上出现过的推导</strong>为主</td><td>高</td></tr>
+<tr><td>题型配比</td><td><strong>1 题送分概念 + 4~5 题数式/证明 + 3~4 题 intuition 构造</strong></td><td>高（本人备忘）</td></tr>
+<tr><td>其中推导</td><td><strong>4~5 题</strong>，以<strong>讲义幻灯片上出现过的推导</strong>为主（「웬만하면 슬라이드 그대로」）</td><td>高</td></tr>
 <tr><td>分值</td><td>기말 60% / 프로젝트 30% / 출석 10%</td><td>确定</td></tr>
 <tr><td>语言</td><td><strong>英文或韩文，二选一，全卷统一</strong>（不能混用；中文不行）</td><td>确定</td></tr>
 <tr><td>形式</td><td>闭卷；<strong>必须写解题过程</strong>，只写答案扣分</td><td>确定</td></tr>
@@ -4825,25 +4827,30 @@ flowchart LR
 </div>
 </details>
 
-<h3 id="s14-3">14.3 试卷结构预测</h3>
-<p>60 分钟 / 9 题，最可能的配比：</p>
+<h3 id="s14-3">14.3 试卷结构（12/08 备忘修正版）</h3>
+<div class="eg">
+<span class="bt">备忘原文（韩文）</span>
+<p>「아주 쉬운 개념 1개 (e.g. ~의 차이점이 뭐냐, 왜 ~에서는 ~인가?) / 수식적 이해, 증명 4~5 (웬만하면 슬라이드 그대로) / intuition 문제 (수업때 직접 알려주는데 안 알려줬을 수도 있다. e.g. Q-learning → n step 확장. 어떻게 만들 수 있냐. 그럼 거기서 더 확장은? (double q learning))」</p>
+</div>
+<p>这条备忘比录音更具体，<strong>推翻了「2 题推导」的旧估计</strong>。真实配比：</p>
 <div class="tablewrap">
 <table>
-<thead><tr><th>#</th><th>题型</th><th>内容</th><th>分值</th><th>时间</th></tr></thead>
+<thead><tr><th>题型</th><th>题数</th><th>特征</th><th>分值占比</th><th>每题时间</th></tr></thead>
 <tbody>
-<tr><td>1</td><td><strong>推导</strong></td><td>Bellman 期望方程 或 策略梯度定理</td><td>12</td><td>10 min</td></tr>
-<tr><td>2</td><td><strong>推导</strong></td><td>ELBO / DDPM 化简 / TRPO 下界 / DPO 之一</td><td>12</td><td>10 min</td></tr>
-<tr><td>3</td><td>概念</td><td>on-policy vs off-policy（＋ MC vs TD）</td><td>10</td><td>5 min</td></tr>
-<tr><td>4</td><td>概念／短推</td><td>DP 收敛性（压缩映射）或 策略改进定理</td><td>10</td><td>6 min</td></tr>
-<tr><td>5</td><td>概念</td><td>函数逼近 / deadly triad / DQN 三件套</td><td>10</td><td>5 min</td></tr>
-<tr><td>6</td><td>计算</td><td>TD 更新 / n-step / GAE / PPO clip</td><td>12</td><td>8 min</td></tr>
-<tr><td>7</td><td>生成模型</td><td>GAN 最优判别器 或 WGAN 对偶 或 VAE vs Diffusion</td><td>12</td><td>7 min</td></tr>
-<tr><td>8</td><td>LLM</td><td>Transformer（attention 公式／复杂度）或 RLHF→DPO</td><td>12</td><td>6 min</td></tr>
-<tr><td>9</td><td>综合</td><td>给场景选方法 + 说明理由</td><td>10</td><td>5 min</td></tr>
+<tr><td>① 아주 쉬운 개념</td><td><strong>1</strong></td><td>「~의 차이점이 뭐냐」「왜 ~에서는 ~인가」——一句话级，送分题</td><td>8–10</td><td>3 min</td></tr>
+<tr><td>② 수식적 이해 / 증명</td><td><strong>4~5</strong></td><td><strong>基本照抄幻灯片</strong>（「웬만하면 슬라이드 그대로」）</td><td>50–55</td><td>7–8 min</td></tr>
+<tr><td>③ intuition / 构造</td><td><strong>3~4</strong></td><td>课上讲过、但没写进讲义；问「怎么造出来」「再往下怎么扩展」</td><td>35–40</td><td>6–7 min</td></tr>
 </tbody>
 </table>
 </div>
-<p class="kv">也可能出现「一题里既有推导又有解释」的复合题，那就变成 7 题。无论如何，<strong>2 题推导 + 4 题概念 + 2 题计算/生成 + 1 题综合</strong> 这个骨架可用于模拟练习。</p>
+<div class="tip">
+<span class="bt">三条结论</span>
+<ol>
+<li><strong>这是证明卷。</strong>一半分数在 4~5 个幻灯片推导上，明确说「슬라이드 그대로」→ 只从讲义出现过的式子出，不会自创。</li>
+<li><strong>③ 是分水岭。</strong>「Q-learning → n-step 怎么改 → 再往下一步是什么（Double Q）」给出了模板：<strong>给一个已有算法，问你怎么推广，再问下一步推广</strong>。答不出第二步就只拿一半。</li>
+<li><strong>① 只有 1 题。</strong>不必再铺满 12 组概念对照，只需背「最适合出一句话对比」的前 6 组（<a href="#s14-5">§14.5</a>）。</li>
+</ol>
+</div>
 
 <h3 id="s14-4">14.4 必背推导 TOP 8（按被考概率排序）</h3>
 <p>每题给 5–6 行骨架。考场上照骨架展开、编号、加一句「为什么可以这样」。点开看。</p>
@@ -4979,6 +4986,39 @@ v_\pi(s)
 </div>
 </details>
 
+<h3 id="s14-4b">14.4B 构造 / 延伸题：16 条演化链</h3>
+<p>「intuition 문제」不靠背，靠记住每条链的<strong>动机 → 改动 → 残余问题</strong>。左边是题目，右边是三段式骨架。考场上抽到哪条都能现推。</p>
+<div class="def">
+<span class="bt">构造题固定三段（每题照这个写）</span>
+<pre><code>Step 1  Baseline：写出原算法的核心更新式，指出哪一项是「要被替换的对象」
+Step 2  Modification：换成什么，新的更新式是什么，为什么仍然能学（或为什么会有偏）
+Step 3  Next step：还剩什么问题 → 下一步该改哪里（能命名一个已知算法最好）</code></pre>
+</div>
+<div class="tablewrap">
+<table>
+<thead><tr><th>#</th><th>起点 → 要你造的东西</th><th>动机（为什么改）</th><th>改动（改哪一项）</th><th>残余问题 / 下一步</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Q-learning → <strong>n-step Q-learning</strong></td><td>单步自举偏差大、奖励传播慢</td><td>target 换成 <code>Σ_{k=0}^{n-1} γ^k R_{t+k+1} + γ^n max_a Q(S_{t+n},a)</code>，中间 n−1 步不更新</td><td>n 大方差大、且延迟更新 → <strong>λ-return / TD(λ)</strong></td></tr>
+<tr><td>2</td><td>n-step → <strong>λ-return（forward view）</strong></td><td>n 是离散选择、不好调</td><td><code>G_t^λ = (1−λ) Σ_n λ^{n−1} G_{t:t+n}</code></td><td>要未来信息、不能在线 → <strong>eligibility trace（backward view）</strong></td></tr>
+<tr><td>3</td><td>Q-learning → <strong>Double Q-learning</strong></td><td><code>max</code> 同时「选动作」和「估价值」→ 系统性高估</td><td>两套权重：<code>a* = argmax_a Q_A(S',a)</code>，target = <code>R + γ Q_B(S',a*)</code>，两套轮流更新</td><td>高估降了但方差略增 → <strong>Double DQN</strong>（online 选、target 估）</td></tr>
+<tr><td>4</td><td>SARSA → <strong>Expected SARSA</strong></td><td>用采样的 <code>A'</code> 当 target，方差大</td><td>target = <code>R + γ Σ_a π(a|S') Q(S',a)</code>，采样换期望</td><td>计算量随动作数线性增；off-policy 下可无偏</td></tr>
+<tr><td>5</td><td>TD(0) → <strong>TD(λ) / Sarsa(λ)</strong></td><td>偏差–方差折中</td><td>加 trace <code>E(s) ← γλE(s) + 1</code>，所有状态按 <code>E</code> 比例更新</td><td>trace 与 FA 交互不稳 → <strong>true online TD(λ)</strong></td></tr>
+<tr><td>6</td><td>REINFORCE → <strong>带 baseline 的 PG</strong></td><td>梯度方差大</td><td><code>∇J = E[∇log π (G_t − b(S_t))]</code>，<code>b</code> 不依赖动作 → 无偏且降方差</td><td>baseline 要好 → <strong>critic / actor-critic</strong></td></tr>
+<tr><td>7</td><td>Actor-critic → <strong>GAE</strong></td><td>单步优势偏差、MC 优势方差</td><td><code>Â_t = Σ (γλ)^l δ_{t+l}</code>；<code>λ=0</code> 单步、<code>λ=1</code> MC</td><td>需要 critic 准 → 与 PPO 结合、critic 单独裁剪</td></tr>
+<tr><td>8</td><td>PG → <strong>TRPO</strong></td><td>步长过大就崩，surrogate 只局部有效</td><td>加约束 <code>max_s KL(π_old‖π) ≤ δ</code>，用 CPI 下界保证单调</td><td>二阶 + 共轭梯度太重 → <strong>PPO</strong>（clip，一阶）</td></tr>
+<tr><td>9</td><td>PPO → <strong>GRPO</strong></td><td>critic 占显存、难训</td><td>去掉 critic，同 prompt 采 G 个样本，<code>Â_i = (r_i − mean)/std</code></td><td>G 小时组内基线噪声大；只适用可验证奖励</td></tr>
+<tr><td>10</td><td>DQN → <strong>Double DQN</strong></td><td>Q-learning 的高估被 FA 放大</td><td>target 网络估值、online 网络选动作</td><td>仍只做值 → <strong>Dueling</strong>（拆 V + A）、<strong>PER</strong></td></tr>
+<tr><td>11</td><td>DQN → <strong>Dueling</strong></td><td>很多状态里动作好坏差不多，学 Q 浪费</td><td><code>Q = V(s) + A(s,a) − mean_a A(s,a)</code></td><td>与 Double/PRE 正交 → <strong>Rainbow</strong></td></tr>
+<tr><td>12</td><td>表格 DP → <strong>异步 DP / prioritized sweeping</strong></td><td>状态多、全扫一遍太贵</td><td>任意顺序更新部分状态；按 TD 误差大小定优先级</td><td>需要模型 → <strong>Dyna</strong>（真实经验 + 模型模拟）</td></tr>
+<tr><td>13</td><td>GAN → <strong>WGAN</strong></td><td>JS 在支撑不重叠时饱和、梯度为 0</td><td>换 Wasserstein-1，Lipschitz critic（KR 对偶）</td><td>Lipschitz 怎么保证 → <strong>weight clipping / gradient penalty</strong></td></tr>
+<tr><td>14</td><td>VAE → <strong>Diffusion</strong></td><td>单步隐变量表达力不够、后验难拟合</td><td>改成 T 层固定编码器的层级 VAE，每步只加很小噪声</td><td>采样慢 → <strong>DDIM / 蒸馏 / consistency</strong></td></tr>
+<tr><td>15</td><td>RLHF-PPO → <strong>DPO</strong></td><td>要训 RM + 在线采样，贵且不稳</td><td>KL 正则目标的闭式最优反解 <code>r = β log(π/π_ref)</code>，代入 Bradley–Terry</td><td>离线、无法探索 → <strong>IPO / KTO / 在线 DPO</strong></td></tr>
+<tr><td>16</td><td>AR LM → <strong>Diffusion LM</strong></td><td>左到右不能回看、不能填中间</td><td>用扩散去噪在全部位置并行生成，可掩码任意子集</td><td>似然不精确、步数多 → <strong>块状/半自回归扩散</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p class="kv">背法：不要背 16 行字，背三句话——「原来哪一项有问题」「把哪一项换成什么」「换完之后还剩什么问题」。任何一条链都能现场推。</p>
+
 <h3 id="s14-5">14.5 概念题高频 12 组（每组一句话答案）</h3>
 <div class="tablewrap">
 <table>
@@ -5049,11 +5089,11 @@ As a result, the update is biased but has much lower variance.</code></pre>
 <table>
 <thead><tr><th>阶段</th><th>时间</th><th>动作</th></tr></thead>
 <tbody>
-<tr><td>扫卷</td><td>0–4 min</td><td>标出 2 题推导，先做最熟的概念题</td></tr>
-<tr><td>概念题 ×4</td><td>4–24 min</td><td>每题 5 分钟，三段式，写完立刻走</td></tr>
-<tr><td>推导题 ×2</td><td>24–44 min</td><td>每题 10 分钟，Step 编号，公式一行一个</td></tr>
-<tr><td>计算题 ×2</td><td>44–54 min</td><td>先写公式再代数，中间量留在背面</td></tr>
-<tr><td>检查</td><td>54–60 min</td><td>只查：语言是否统一、单位／量纲、有没有漏小问</td></tr>
+<tr><td>扫卷</td><td>0–3 min</td><td>找出 4~5 题证明，先写最有把握的那题</td></tr>
+<tr><td>① 简单概念 ×1</td><td>3–6 min</td><td>3 分钟写完，不要扩写</td></tr>
+<tr><td>② 证明 ×4–5</td><td>6–42 min</td><td>每题 7–8 分钟，Step 编号，公式一行一个</td></tr>
+<tr><td>③ 构造 ×3–4</td><td>42–58 min</td><td>先写「改哪一行」→「为什么」→「下一步」</td></tr>
+<tr><td>检查</td><td>58–60 min</td><td>只查：语言是否统一、有没有漏小问</td></tr>
 </tbody>
 </table>
 </div>
@@ -5068,8 +5108,8 @@ As a result, the update is biased but has much lower variance.</code></pre>
 <thead><tr><th>时间</th><th>内容</th><th>产出</th></tr></thead>
 <tbody>
 <tr><td>12/7 晚</td><td>背 §14.4 的 1、2、3（Bellman / PG / ELBO），各手写 2 遍</td><td>能默写骨架</td></tr>
-<tr><td>12/8 上午</td><td>背 §14.4 的 4、5、7（DDPM / GAN-D* / DPO）+ §14.5 十二组对照</td><td>能 3 分钟讲清每组差异</td></tr>
-<tr><td>12/8 下午</td><td>做 <a href="#s13">§13</a> 的 §02、§04、§05、§08、§10（挑 20 题），全部<strong>用英文写</strong></td><td>手感 + 英文句式</td></tr>
+<tr><td>12/8 上午</td><td>背 §14.4 的 4、5、7（DDPM / GAN-D* / DPO）+ 过一遍 §14.4B 的 16 条链</td><td>每条链能说出「改哪一项 + 下一步」</td></tr>
+<tr><td>12/8 下午</td><td>做 <code>12_延伸构造题_英文.md</code> 的 16 题，全部<strong>用英文写</strong>；再挑 <a href="#s13">§13</a> 的 §02、§05、§08、§10（10 题）</td><td>构造题手感 + 英文句式</td></tr>
 <tr><td>12/8 晚</td><td>全真模拟：9 题 / 60 分钟，闭卷，只用英文（A 卷 / B 卷）</td><td>时间感</td></tr>
 <tr><td>12/9 早</td><td>只看 §14.4 骨架 + §14.5 表格 + §14.7 句式</td><td>上场</td></tr>
 </tbody>
@@ -5084,7 +5124,8 @@ As a result, the update is biased but has much lower variance.</code></pre>
 <tr><td>时长 30 vs 60 分钟</td><td>录音出现「30 분」，笔记写 1 小时</td><td>按 45 分钟练，留缓冲</td></tr>
 <tr><td>题量 8 vs 9</td><td>教授先说 8 后说 9</td><td>无差别，都是每题 6 分钟</td></tr>
 <tr><td>项目内容是否出</td><td>「나올 수도 있겠죠」，很含糊</td><td>只准备方法层面（offline RL、CFG、TD(\(\lambda\))），不背各组数字</td></tr>
-<tr><td>推导范围</td><td>「슬라이드 위주」，没给清单</td><td>以 §14.4 的 8 个为上限，全部覆盖</td></tr>
+<tr><td>推导范围</td><td>「슬라이드 위주」，没给清单；备忘说 4~5 题</td><td>以 §14.4 的 8 个为上限，全部覆盖（够了，不需要更多）</td></tr>
+<tr><td>构造题怎么练</td><td>课上讲过但没进讲义，无法「照抄」</td><td>背 §14.4B 的三句话模板 + 16 条链，练到能现推</td></tr>
 <tr><td>语言</td><td>只能英／韩其一</td><td>现在就定英文，之后所有练习都用英文</td></tr>
 <tr><td>闭卷</td><td>不能带公式表</td><td>公式必须默写，尤其 DDPM 的 \(\bar\alpha_t\) 与 \(L_{\text{simple}}\)</td></tr>
 </tbody>
