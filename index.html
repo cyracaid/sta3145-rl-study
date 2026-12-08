@@ -208,6 +208,8 @@ details .dbody{padding:0 18px 16px}
 
 /* ---------- 公式 ---------- */
 mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+/* 行内公式：容器不裁切，否则带下标/括号的式子会被切掉上下边 */
+mjx-container[jax="SVG"]:not([display]){overflow:visible}
 mjx-container[display="true"]{margin:14px 0 !important;padding:2px 0}
 .mathblock{
   background:var(--card);border:1px solid var(--line);border-radius:9px;
@@ -356,6 +358,10 @@ hr{border:none;border-top:1px solid var(--line);margin:40px 0}
   a{color:inherit;border:none}
   body{font-size:11pt}
 }
+
+/* Exam equations scroll horizontally on narrow screens. */
+#s14 ~ ol mjx-container[display="true"], .exam-equation mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; }
+article mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
 </style>
 </head>
 <body>
@@ -383,7 +389,8 @@ hr{border:none;border-top:1px solid var(--line);margin:40px 0}
       <li><a href="#s11"><span class="num">11</span>LLM 与 RL 后训练</a></li>
       <li><a href="#s12"><span class="num">12</span>总表 · 易错 · 计划</a></li>
       <li><a href="#s13"><span class="num">13</span>分章模拟题 · 自测</a></li>
-      <li><a href="#s14"><span class="num">14</span>期末模拟卷 · 含答案</a></li>
+      <li><a href="#s14"><span class="num">14</span>考试情报 · 48 小时</a></li>
+      <li><a href="#s15"><span class="num">15</span>英文模拟卷 A / B</a></li>
     </ol>
   </nav>
   <div class="tools">
@@ -687,7 +694,7 @@ $$T(x^*)=T\big(\lim x_n\big)=\lim T(x_n)=\lim x_{n+1}=x^*$$
 
 <div class="tip">
 <span class="bt">这一条为什么是整门课的核心</span>
-<p>DP 的收敛性、策略迭代的正确性、值迭代的收敛速度、甚至 TRPO 的单调改进，全部归结为「某个算子是不是压缩」。考试里凡是问「证明收敛」，第一反应应该是：<strong>写出算子 → 证 \(\gamma\)-压缩 → 引用 Banach</strong>。</p>
+<p>有限折扣 MDP 的迭代策略评估与值迭代可用<strong>写出 Bellman 算子、证压缩、引用 Banach</strong>。策略迭代还要用策略改进定理证明贪心更新不降价值，TRPO 的理论保证来自性能下界。</p>
 </div>
 
 <h3>01.5 范数：sup-norm 与加权范数</h3>
@@ -712,7 +719,7 @@ $$
 <p><strong>两条必须记住的性质</strong>：</p>
 <ul>
 <li>\(\KL\ge0\)，等号当且仅当 \(P=Q\)；但 <strong>不对称</strong>：\(\KL(P\|Q)\ne\KL(Q\|P)\)。</li>
-<li>两者都<strong>不是度量</strong>（不满足三角不等式）。Wasserstein 才是。</li>
+<li>KL 一般不对称，JS 对称但一般不满足三角不等式。\(\sqrt{\mathrm{JS}}\) 和 Wasserstein 距离满足度量条件。</li>
 </ul>
 
 <div class="tablewrap">
@@ -1989,7 +1996,7 @@ $$\mathbf{w}_{\text{TD}}=\Big(\E[\mathbf{x}\mathbf{x}^\top]\Big)^{-1}\E\big[\mat
 <span class="bt">例 · Baird 反例（经典发散例子）</span>
 <p>7 个状态，2 个动作。线性逼近，\(\gamma=0.99\)。行为策略在「实线」动作上均匀随机，目标策略永远选「虚线」。TD(0) 下 \(\mathbf{w}\) 发散到 \(-\infty\)（值函数爆炸）。</p>
 <p>关键：这个例子里 <strong>DP 的 Bellman 方程有解</strong>，且 \(\mathbf{w}\) 存在使 \(\hat{v}=v_\pi\) 精确成立。但半梯度 TD 从某些初值出发会发散。说明「有解」不等于「迭代会找到」。</p>
-<p><strong>考试意义</strong>：问「为什么 DQN 需要 target network + replay」，标准答案就是「打破 deadly triad 的两个条件：target network 冻结自举回路，replay 让分布稳定（近似 on-policy 化）」。</p>
+<p><strong>考试意义</strong>：回放降低样本的时间相关性并复用数据，目标网络暂时固定自举目标。DQN 仍同时使用 off-policy、函数逼近与自举，这两种机制可以缓解不稳定。</p>
 </div>
 
 <h3>06.7 DQN 的三个组件</h3>
@@ -4100,7 +4107,7 @@ flowchart LR
 </details>
 <details class="q" id="q01-4">
 <summary><span class="qid">Q01.4</span><span class="qtext">sup-norm 与加权范数 \(\|\cdot\|_\mu\) 的区别，为什么 on-policy 收敛证明要用加权范数？</span></summary>
-<div class="dbody"><div class="qans"><span class="bt">答题要点</span><ul><li>sup-norm 对「所有状态一视同仁」；加权范数按 on-policy 访问频率 \(\mu\) 加权；在 \(\mu\) 下 \(P^\pi\) 是压缩的（\(\|P^\pi\|_\mu&lt;1\)），sup-norm 下不一定。</li></ul></div></div>
+<div class="dbody"><div class="qans"><span class="bt">答题要点</span><ul><li>加权 \(L^2(\mu)\) 按平稳状态分布计误差。由 Jensen 与 \(\mu P^\pi=\mu\) 得 \(\|P^\pi V\|_\mu\le\|V\|_\mu\)，常数向量可取等号。乘上折扣后 \(T^\pi\) 才是 \(\gamma\)-压缩，且线性逼近的正交投影在该范数下非扩张。</li></ul></div></div>
 </details>
 <details class="q" id="q01-5">
 <summary><span class="qid">Q01.5</span><span class="qtext">写出 KL 散度定义，说明它的两个性质（非负、非对称），并各举一个本课里的用法。</span></summary>
@@ -4108,15 +4115,15 @@ flowchart LR
 </details>
 <details class="q" id="q01-6">
 <summary><span class="qid">Q01.6</span><span class="qtext">JS 散度与 f-divergence 的关系；标准 GAN 在最优判别器下的目标值是多少？</span></summary>
-<div class="dbody"><div class="qans"><span class="bt">答题要点</span><ul><li>\(\mathrm{JS}=\frac12\KL(p\|m)+\frac12\KL(q\|m)\)，是 \(f\)-divergence 取 \(f=-\log\) 的对称化形式；最优时 \(V(G,D^*)=-2\log2\)。</li></ul></div></div>
+<div class="dbody"><div class="qans"><span class="bt">答题要点</span><ul><li>若 \(D_f(P\|Q)=\E_Q[f(p/q)]\)，取 \(f(t)=\tfrac12[t\log(2t/(1+t))+\log(2/(1+t))]\) 得 JS。固定 \(G\) 时 \(V(G,D^*)=-2\log 2+2\,\mathrm{JS}(P,Q)\)。生成分布等于数据分布时目标最小为 \(-2\log 2\)。</li></ul></div></div>
 </details>
 <details class="q" id="q01-7">
 <summary><span class="qid">Q01.7</span><span class="qtext">Fisher 信息矩阵的两种写法，为什么它是 KL 的二阶近似？</span></summary>
 <div class="dbody"><div class="qans"><span class="bt">答题要点</span><ul><li>\(F=\E[\nabla\log p\,\nabla\log p^\top]=-\E[\nabla^2\log p]\)；\(\KL(p_\theta\|p_{\theta+d})\approx\frac12 d^\top F d\)；所以按 \(F\) 度量走才是「策略分布空间里的梯度下降」。</li></ul></div></div>
 </details>
 <details class="q" id="q01-8">
-<summary><span class="qid">Q01.8</span><span class="qtext">重要性采样公式是什么？为什么 off-policy 必须用它，又为什么会数值爆炸？</span></summary>
-<div class="dbody"><div class="qans"><span class="bt">答题要点</span><ul><li>\(\E_p[f]=\E_q[\frac{p(x)}{q(x)}f(x)]\)；目标策略数据拿不到，只能用行为策略的样本加权；比率是整条轨迹概率之比，\(T\) 步就是 \(T\) 个因子连乘，方差随 \(T\) 指数增长。</li></ul></div></div>
+<summary><span class="qid">Q01.8</span><span class="qtext">重要性采样公式是什么？为什么离策略 MC 常用它，为什么比率连乘会带来高方差？</span></summary>
+<div class="dbody"><div class="qans"><span class="bt">答题要点</span><ul><li>若 \(p\) 的支撑包含于 \(q\) 的支撑，\(\E_p[f]=\E_q[(p/q)f]\)。离策略 MC 可用它修正完整轨迹的分布，多个动作比率连乘可能使方差很大。一步 Q-learning 的贪心动作直接由 max 算出，无需对下一动作做重要性采样。</li></ul></div></div>
 </details>
 <details class="q" id="q01-9">
 <summary><span class="qid">Q01.9</span><span class="qtext">推导 log-derivative trick，并说明它是策略梯度的哪一步。</span></summary>
@@ -4135,7 +4142,7 @@ flowchart LR
 </details>
 <details class="q" id="q02-2">
 <summary><span class="qid">Q02.2</span><span class="qtext">回报 \(G_t\) 的定义是什么？折扣因子 \(\gamma\) 有哪三个作用？</span></summary>
-<div class="dbody"><div class="qans"><span class="bt">答题要点</span><ul><li>\(G_t=\sum_{k\ge0}\gamma^k R_{t+k+1}\)；①保证无穷和在 \(R\) 有界时收敛；②表达对未来奖励的不确定性/机会成本；③调节「近视 vs 远视」，\(\gamma\to1\) 变平均奖励、\(\gamma=0\) 变贪心。</li></ul></div></div>
+<div class="dbody"><div class="qans"><span class="bt">答题要点</span><ul><li>\(G_t=\sum_{k\ge0}\gamma^k R_{t+k+1}\)。当奖励有界且 \(\gamma&lt;1\) 时，折扣保证和有限，并调节远期奖励的权重。 \(\gamma=0\) 时只看下一奖励。平均奖励是另一种目标，直接令 \(\gamma=1\) 可能使回报发散。</li></ul></div></div>
 </details>
 <details class="q" id="q02-3">
 <summary><span class="qid">Q02.3</span><span class="qtext">写出 \(v_\pi\) 与 \(q_\pi\)，并证明 \(v_\pi(s)=\sum_a\pi(a\mid s)q_\pi(s,a)\)。</span></summary>
@@ -4143,7 +4150,7 @@ flowchart LR
 </details>
 <details class="q" id="q02-4">
 <summary><span class="qid">Q02.4</span><span class="qtext">推导 Bellman 期望方程（给出完整两行），并说明「\(\gamma\) 从哪里来」。</span></summary>
-<div class="dbody"><div class="qans"><span class="bt">答题要点</span><ul><li>\(G_t=R_{t+1}+\gamma G_{t+1}\)；第一行 \(\E[G_t|S_t=s]=\sum_a\pi\sum_{s',r}p\,r+\gamma\E[G_{t+1}|S_t=s]\)；再把 \(\E[G_{t+1}|S_t=s]\) 用马尔可夫性改成 \(\E[G_{t+1}|S_{t+1}=s']=v_\pi(s')\)，\(\gamma\) 就来自回报定义。</li></ul></div></div>
+<div class="dbody"><div class="qans"><span class="bt">答题要点</span><ul><li>由 \(G_t=R_{t+1}+\gamma G_{t+1}\) 出发，对 \(A_t,S_{t+1},R_{t+1}\) 条件化。马尔可夫性与马尔可夫策略给出 \(\E_\pi[G_{t+1}\mid S_t=s,A_t=a,S_{t+1}=s\text{′},R_{t+1}=r]=v_\pi(s\text{′})\)。故 \(v_\pi(s)=\sum_a\pi(a\mid s)\sum_{s',r}p(s',r\mid s,a)[r+\gamma v_\pi(s')]\)。</li></ul></div></div>
 </details>
 <details class="q" id="q02-5">
 <summary><span class="qid">Q02.5</span><span class="qtext">把 Bellman 期望方程写成矩阵形式，并说明 \((I-\gamma P_\pi)^{-1}\) 为什么一定存在。</span></summary>
@@ -4202,7 +4209,7 @@ flowchart LR
 </details>
 <details class="q" id="q03-6">
 <summary><span class="qid">Q03.6</span><span class="qtext">画出/说明广义策略迭代（GPI）的循环，并解释「评估」与「改进」为什么会互相拉扯却最终收敛。</span></summary>
-<div class="dbody"><div class="qans"><span class="bt">答题要点</span><ul><li>评估让 \(V\) 逼近当前 \(\pi\) 的 \(v_\pi\)，改进让 \(\pi\) 对当前 \(V\) 贪心；两者都在「互相追」，但因 Bellman 最优算子是压缩的，联合迭代收敛到 \(v_*,\pi_*\)。</li></ul></div></div>
+<div class="dbody"><div class="qans"><span class="bt">答题要点</span><ul><li>评估得到 \(v_\pi\)，贪心改进由策略改进定理保证价值不下降。有限折扣 MDP 中，精确评估并在并列时保留原动作，任何策略改变都会使至少一个状态严格改进，所以有限轮后稳定。稳定时 \(T_*v_\pi=v_\pi\)，由唯一性得 \(v_\pi=v_*\)。</li></ul></div></div>
 </details>
 <details class="q" id="q03-7">
 <summary><span class="qid">Q03.7</span><span class="qtext">同步 DP 与异步 DP 的区别？in-place（原地）更新为什么还能收敛？</span></summary>
@@ -4441,7 +4448,7 @@ flowchart LR
 </details>
 <details class="q" id="q08-4">
 <summary><span class="qid">Q08.4</span><span class="qtext">为什么 TRPO 用「KL 约束」而不是「KL 惩罚」？</span></summary>
-<div class="dbody"><div class="qans"><span class="bt">答题要点</span><ul><li>惩罚系数 \(\beta\) 难调（太小不稳、太大不动）；硬约束 \(\KL\le\delta\) 让每步改进幅度可控、理论上有单调改进保证，且 \(\delta\) 的物理意义（策略变化量）比 \(\beta\) 直观。</li></ul></div></div>
+<div class="dbody"><div class="qans"><span class="bt">答题要点</span><ul><li>约束直接规定可接受的 KL 预算 \(\delta\)，无需选择固定惩罚系数。理论单调性来自保守下界不低于旧性能，实用版平均 KL 约束和线搜索只控制 surrogate 和估计 KL。</li></ul></div></div>
 </details>
 <details class="q" id="q08-5">
 <summary><span class="qid">Q08.5</span><span class="qtext">什么是自然梯度？它和 Fisher 矩阵、KL 约束的关系是什么？</span></summary>
@@ -4453,11 +4460,11 @@ flowchart LR
 </details>
 <details class="q" id="q08-7">
 <summary><span class="qid">Q08.7</span><span class="qtext">写出 PPO-Clip 的目标，并画出/说明 \(g(\epsilon,A)\) 的分段形状。</span></summary>
-<div class="dbody"><div class="qans"><span class="bt">答题要点</span><ul><li>\(L^{CLIP}=\E[\min(r_tA,\ \mathrm{clip}(r_t,1-\epsilon,1+\epsilon)A)]\)；\(A&gt;0\) 时上界 \((1+\epsilon)A\)（再好也不奖励超过这个），\(A&lt;0\) 时下界 \((1-\epsilon)A\)（再差也不惩罚超过这个）；图像是「梯形/折线」，两个折点在 \(r=1\pm\epsilon\)。</li></ul></div></div>
+<div class="dbody"><div class="qans"><span class="bt">答题要点</span><ul><li>逐样本目标是 \(\min(rA,\mathrm{clip}(r,1-\epsilon,1+\epsilon)A)\)。\(A&gt;0\) 时为 \(A\min(r,1+\epsilon)\)，在右端变平。\(A&lt;0\) 时为 \(A\max(r,1-\epsilon)\)，在左端变平。\(A=0\) 时恒为零。</li></ul></div></div>
 </details>
 <details class="q" id="q08-8">
 <summary><span class="qid">Q08.8</span><span class="qtext">为什么 clip 能替代 KL 约束？它约束的到底是什么？</span></summary>
-<div class="dbody"><div class="qans"><span class="bt">答题要点</span><ul><li>clip 直接限制比率 \(r_t\) 偏离 1 的幅度，等价于对「每个样本的重要性权重」做信任域；它不保证全局 KL \(\le\delta\)，但实践中足够稳且只需一阶梯度。</li></ul></div></div>
+<div class="dbody"><div class="qans"><span class="bt">答题要点</span><ul><li>剪裁改变目标函数的激励。它在有利方向变化过大时将对应样本的目标变为平坦，但训练后的真实比率仍可越界，且没有全局 KL 上限保证。</li></ul></div></div>
 </details>
 <details class="q" id="q08-9">
 <summary><span class="qid">Q08.9</span><span class="qtext">写出 PPO 的完整损失（policy + value + entropy），并说明系数作用。</span></summary>
@@ -4472,8 +4479,8 @@ flowchart LR
 <div class="dbody"><div class="qans"><span class="bt">答题要点</span><ul><li>LLM 生成就是 token 级 MDP，策略是 \(\pi_\theta(y|x)\)；需要：①按 token 算 ratio 与 advantage；②KL 惩罚到参考模型 \(\pi_{ref}\)（防止跑偏）；③reward 只在序列末尾给（用 reward model 或规则），中间 token 用同一回报；④critic 也是 LLM（value head）。</li></ul></div></div>
 </details>
 <details class="q" id="q08-12">
-<summary><span class="qid">Q08.12</span><span class="qtext">在 PPO 里，如果 \(r_t(\theta)\) 离 1 很远会发生什么？这说明重要性采样的什么前提被破坏？</span></summary>
-<div class="dbody"><div class="qans"><span class="bt">答题要点</span><ul><li>方差爆炸、梯度估计失真、策略崩坏；前提是「行为策略与目标策略足够接近」（support overlap / 小差异），否则比率方差无界，clip 就是在强行维持这个前提。</li></ul></div></div>
+<summary><span class="qid">Q08.12</span><span class="qtext">在 PPO 里，如果 \(r_t(\theta)\) 离 1 很远会发生什么？它和重要性采样的覆盖条件有什么区别？</span></summary>
+<div class="dbody"><div class="qans"><span class="bt">答题要点</span><ul><li>大比率提示旧策略样本可能很难稳定估计新策略目标。重要性采样的基本覆盖条件是目标策略给正概率的动作，行为策略也给正概率。大比率本身不会证明覆盖失败。PPO 剪裁的是代理目标，它无法补回从未采到的动作。</li></ul></div></div>
 </details>
 </div>
 <h3 id="q-sec-09">13.9 §09 f-GAN 与 WGAN（Week6-2）<span class="badge b2">生成模型半场</span><span class="qcount">10 题</span></h3>
@@ -4492,7 +4499,7 @@ flowchart LR
 </details>
 <details class="q" id="q09-4">
 <summary><span class="qid">Q09.4</span><span class="qtext">用 f-GAN 框架还原标准 GAN：取什么 \(f\)、得到什么目标？</span></summary>
-<div class="dbody"><div class="qans"><span class="bt">答题要点</span><ul><li>取 \(f(x)=x\log x\)（或等价的 JS 生成函数），\(T=\log D\) 参数化后得到 \(\E_p[\log D]+\E_q[\log(1-D)]\)；最优 \(D^*=\frac{p}{p+q}\)。</li></ul></div></div>
+<div class="dbody"><div class="qans"><span class="bt">答题要点</span><ul><li>标准 GAN 的变分目标对应 JS（允许仿射缩放和加常数），KL 的生成函数 \(f(t)=t\log t\) 对应另一种散度。标准 GAN 逐点最大化 \(p\log D+q\log(1-D)\)，得到 \(D^*=p/(p+q)\)。代回得到 \(-2\log2+2\,\mathrm{JS}(P,Q)\)。</li></ul></div></div>
 </details>
 <details class="q" id="q09-5">
 <summary><span class="qid">Q09.5</span><span class="qtext">标准 GAN 的两个理论病理是什么？</span></summary>
@@ -4696,163 +4703,734 @@ flowchart LR
 <div class="dbody"><div class="qans"><span class="bt">答题要点</span><ul><li>\(T^\pi\) 的不动点是 \(v_\pi\)、\(T^*\) 的是 \(v_*\)；DP 是精确应用算子（需模型）、MC 是无偏采样近似、TD 是有偏采样近似、n-step 是部分展开；FA 把算子投影到参数空间（投影 + 半梯度），因此可能不收敛——这就是 deadly triad 的根源。</li></ul></div></div>
 </details>
 </div>
-<hr>
-<p class="kv" style="text-align:center">STA3145 期末 2026-12-09 · 本页覆盖 16 份讲义全部知识点 + 144 道分章模拟题<br>
-配套：<code>04_预测题_计算篇.md</code>（24 题）· <code>05_预测题_概念篇.md</code>（24 题）· <code>08_模拟题_分章_서술형.md</code>（144 题）· <code>真题/</code>（6 份外校期末）</p>
-<section aria-labelledby="s14"><h2 id="s14"><span class="h2num">14</span>期末模拟卷 · 10 道书面题</h2><p><strong>10 道书面题 · 100 分 · 建议 100 分钟 · 闭卷自测</strong></p>
-<p>范围参考桌面《强化学习PDF白话讲解》和「기말대비」里的《강화학습 지식지도》§02–§11。配套分章题引用的往届修课反馈倾向于全书面作答，知识地图 §12.7 则还列有选择／判断的备考建议。本卷按前者设计，涵盖概念辨析、手算和推导。题数、分值、时长及韩文题干均为模拟设定。</p>
-<h3 id="mock-1" lang="ko">1. 탐색과 활용（8점）</h3><div lang="ko"><p>두 팔의 현재 추정값이 <span class="math inline">\(Q(A)=0.65,\ Q(B)=0.55\)</span>이고, 선택 횟수는 각각 <span class="math inline">\(N(A)=16,\ N(B)=4\)</span>이다. UCB 점수는 <span class="math inline">\(Q(a)+0.4\sqrt{\ln t/N(a)}\)</span>이며 <span class="math inline">\(\ln t=3\)</span>으로 둔다. 각 점수를 계산하고 다음에 선택할 팔을 구하시오. 이어서 <span class="math inline">\(\epsilon\)</span>-greedy와 UCB가 탐색 대상을 정하는 방식의 차이를 설명하시오.</p>
-</div><details><summary>查看第 1 题参考答案与评分点</summary><div class="dbody"><p><span class="math inline">\(U_A=0.65+0.4\sqrt{3/16}\approx0.823\)</span>，<span class="math inline">\(U_B=0.55+0.4\sqrt{3/4}\approx0.896\)</span>，因此选 <strong>B</strong>。即使 B 当前均值较低，它的样本更少，探索奖励更大。常见的 <span class="math inline">\(\epsilon\)</span>-greedy 以概率 <span class="math inline">\(\epsilon\)</span> 在动作中均匀随机选，探索概率直接由 <span class="math inline">\(\epsilon\)</span> 决定。UCB 将估计均值和随采样次数减少而增大的置信奖励相加，据此定向探索。</p>
-<p>评分为两个分数各 2 分、动作 1 分、比较 3 分。</p>
-</div></details><h3 id="mock-2" lang="ko">2. Bellman 방정식과 최적 정책（12점）</h3><div lang="ko"><p>할인율은 <span class="math inline">\(0.8\)</span>이다. 상태 <span class="math inline">\(s\)</span>에서 종료 행동은 보상 <span class="math inline">\(3\)</span>을 받고 종료하며, 반복 행동은 보상 <span class="math inline">\(1\)</span>을 받고 <span class="math inline">\(s\)</span>로 돌아온다. 정책 <span class="math inline">\(\pi\)</span>는 두 행동을 각각 확률 <span class="math inline">\(1/2\)</span>로 선택한다.</p>
-<ol type="1">
-<li>Bellman 기대 방정식을 세우고 <span class="math inline">\(v_\pi(s)\)</span>를 구하시오.</li>
-<li>Bellman 최적 방정식을 세우고 <span class="math inline">\(v_*(s)\)</span>와 최적 행동을 구하시오.</li>
-<li>유한 할인 MDP에서 Bellman 최적 연산자가 sup-norm에서 압축임을 보여, 값 반복의 수렴을 설명하시오.</li>
-</ol>
-</div><details><summary>查看第 2 题参考答案与评分点</summary><div class="dbody"><ol type="1">
-<li><span class="math inline">\(v_\pi(s)=\tfrac12(3)+\tfrac12(1+0.8v_\pi(s))=2+0.4v_\pi(s)\)</span>，所以 <span class="math inline">\(v_\pi(s)=10/3\)</span>。</li>
-<li><span class="math inline">\(v_*(s)=\max\{3,1+0.8v_*(s)\}\)</span>。解重复分支得 <span class="math inline">\(v_*=5\)</span>，代回有 <span class="math inline">\(\max\{3,5\}=5\)</span>，因此最优动作是重复。</li>
-<li>对任意 <span class="math inline">\(V,W\)</span>，每个动作的一步目标之差的绝对值至多为 <span class="math inline">\(\gamma\sum_{s&#39;}P(s&#39;\mid s,a)|V(s&#39;)-W(s&#39;)|\le\gamma\|V-W\|_\infty\)</span>。用 <span class="math inline">\(|\max_a u_a-\max_a w_a|\le\max_a|u_a-w_a|\)</span>，再对状态取最大值得 <span class="math inline">\(\|T_*V-T_*W\|_\infty\le\gamma\|V-W\|_\infty\)</span>。由于 <span class="math inline">\(\gamma&lt;1\)</span>，Banach 不动点定理给出唯一不动点 <span class="math inline">\(v_*\)</span>，且 <span class="math inline">\(T_*^kV_0\to v_*\)</span>。</li>
-</ol>
-<p>评分为策略评估 3 分、最优方程和解 4 分、压缩与收敛 5 分。</p>
-</div></details><h3 id="mock-3" lang="ko">3. MC, TD 및 n-step 방법（12점）</h3><div lang="ko"><p>한 에피소드가 <span class="math inline">\(S_0\xrightarrow{2}S_1\xrightarrow{-1}S_2\xrightarrow{4}S_3\)</span>로 진행된다. 화살표 위는 보상이고 <span class="math inline">\(S_3\)</span>는 종료 상태이다. <span class="math inline">\(\gamma=0.5,\ \alpha=0.2\)</span>이며 갱신 전 <span class="math inline">\(V(S_0)=1,\ V(S_1)=6,\ V(S_2)=2\)</span>이다. 고정된 초기 값을 사용하여, <span class="math inline">\(S_0\)</span>에 대한 TD(0), 2-step TD, MC의 목표값과 각각 한 번 갱신한 값을 구하시오. 세 방법의 샘플링과 부트스트래핑 차이를 설명하시오.</p>
-</div><details><summary>查看第 3 题参考答案与评分点</summary><div class="dbody"><p>统一用 <span class="math inline">\(V_{\rm new}(S_0)=1+0.2(\text{目标}-1)\)</span>。</p>
+<h2 id="s14"><span class="h2num">14</span>考试情报 · 最后 48 小时</h2>
+<p class="lede">来源：<strong>最后一节课录音</strong>（课程名「CFG-RL 实验与 AI 时代项目创新」）+ 教授现场答疑 + 2024–2025 修课评价 + orientation p.5。这一节不讲知识点，只决定<strong>还剩 48 小时背什么、练什么、怎么写</strong>。</p>
+
+<div class="warn">
+<span class="bt">先看这一条：考试形式比想象的具体</span>
+<p>不是「随便写几段论述」。按录音和笔记估计为 <strong>约 9 题 / 60 分钟 / 其中约 2 题是公式推导 / 按解题过程给分 / 只能用英文或韩文其中一种作答</strong>。教授原话：</p>
+<p>「수식은 설명을 했는데 수식 유도는 설명 안 했다. 그건 나올 수 있어요.」<br>
+——公式课上讲了，但<strong>推导没讲</strong>。<strong>那个可以考。</strong></p>
+</div>
+
+<h3 id="s14-1">14.1 一页速览</h3>
+<div class="tablewrap">
 <table>
-<thead>
-<tr class="header">
-<th>方法</th>
-<th>目标</th>
-<th>更新后</th>
-</tr>
-</thead>
+<thead><tr><th>项目</th><th>内容</th><th>确信度</th></tr></thead>
 <tbody>
-<tr class="odd">
-<td>TD(0)</td>
-<td><span class="math inline">\(2+0.5(6)=5\)</span></td>
-<td><span class="math inline">\(1.8\)</span></td>
-</tr>
-<tr class="even">
-<td>2-step TD</td>
-<td><span class="math inline">\(2+0.5(-1)+0.5^2(2)=2\)</span></td>
-<td><span class="math inline">\(1.2\)</span></td>
-</tr>
-<tr class="odd">
-<td>MC</td>
-<td><span class="math inline">\(2+0.5(-1)+0.5^2(4)=2.5\)</span></td>
-<td><span class="math inline">\(1.3\)</span></td>
-</tr>
+<tr><td>日期</td><td><strong>2026-12-09（周三）</strong></td><td>确定</td></tr>
+<tr><td>时长</td><td><strong>60 分钟</strong>（录音里出现过「30 분」，与笔记冲突 → 按 60 分钟准备、按 45 分钟练）</td><td>中</td></tr>
+<tr><td>题量</td><td><strong>约 9 题</strong>（教授先说 8 题，后说「做到 12 题会太多」）</td><td>高</td></tr>
+<tr><td>其中推导</td><td><strong>约 2 题</strong>，以<strong>讲义幻灯片上出现过的推导</strong>为主</td><td>高</td></tr>
+<tr><td>分值</td><td>기말 60% / 프로젝트 30% / 출석 10%</td><td>确定</td></tr>
+<tr><td>语言</td><td><strong>英文或韩文，二选一，全卷统一</strong>（不能混用；中文不行）</td><td>确定</td></tr>
+<tr><td>形式</td><td>闭卷；<strong>必须写解题过程</strong>，只写答案扣分</td><td>确定</td></tr>
+<tr><td>工具</td><td>笔或铅笔（可擦）；试卷正面是题目，背面也是题目页／空白</td><td>高</td></tr>
+<tr><td>范围</td><td>到<strong>最后一次课（Week13，LLM/Diffusion III）</strong>为止，<strong>只考课上讲过的</strong></td><td>高</td></tr>
+<tr><td>排除</td><td>只在讲义里、课上没讲的内容 → 不考（Causal RL 未上）</td><td>确定</td></tr>
+<tr><td>陷阱</td><td><strong>「公式讲了但没讲推导」→ 推导可以考</strong></td><td>确定</td></tr>
+<tr><td>Transformer</td><td>明确在范围内（教授最后专门问「Transformer 有问题吗」）</td><td>高</td></tr>
+<tr><td>项目内容</td><td>「프로젝트가 있는데 나올 수도 있겠죠」（可能会出）→ 只准备方法层面</td><td>低—中</td></tr>
 </tbody>
 </table>
-<p>三者都用采样奖励。TD(0) 用一步奖励和 <span class="math inline">\(V(S_1)\)</span> 自举，2-step 用两步奖励和 <span class="math inline">\(V(S_2)\)</span> 自举，MC 等回合结束后直接用采样回报。</p>
-<p>评分为每个目标与更新 3 分、比较 3 分。</p>
-</div></details><h3 id="mock-4" lang="ko">4. On-policy, off-policy, offline, model-based（10점）</h3><div lang="ko"><p>다음 사례를 각각 정책 관계, 데이터 수집 방식, 환경 모델 사용 여부의 세 기준으로 분류하고 근거를 쓰시오.</p>
+</div>
+
+<h3 id="s14-2">14.2 录音里挖出来的 9 条硬情报</h3>
+
+<details open>
+<summary>① 题量与时长</summary>
+<div class="dbody">
+<p class="kv">「지금 8문제 있습니다. 12문제까지 하면 좀 더 많겠지만 지금 적힌 8문제 정도 하겠습니다.」</p>
 <ul>
-<li>A. 환경과 상호작용하면서 <span class="math inline">\(\epsilon\)</span>-greedy 행동으로 데이터를 얻고, Q-learning으로 greedy 정책을 학습한다.</li>
-<li>B. 현재 정책으로 직접 데이터를 모아 SARSA로 갱신하며, 환경 모델을 사용하지 않는다.</li>
-<li>C. 과거 운영 정책의 고정 로그만 사용하여 전이·보상 모델을 학습하고, 그 모델 안에서 로그를 만든 정책과 다른 목표 정책을 계획한다.</li>
+<li>试卷上先写了 8 题，教授判断 12 题太多，最终按 8 题左右；笔记记的是 9 题 / 60 分钟 → 取 9 题。</li>
+<li><strong>含义</strong>：平均每题 6–7 分钟。推导题要 10 分钟，概念题要 4 分钟。没有时间慢慢想，必须靠背下来的骨架直接写。</li>
 </ul>
-</div><details><summary>查看第 4 题参考答案与评分点</summary><div class="dbody"><table>
-<colgroup>
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>案例</th>
-<th>策略关系</th>
-<th>数据来源</th>
-<th>模型</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>A</td>
-<td>Off-policy，行为是 <span class="math inline">\(\epsilon\)</span>-greedy，目标是 greedy</td>
-<td>Online，持续与环境交互</td>
-<td>Model-free，直接用采样转移更新 Q</td>
-</tr>
-<tr class="even">
-<td>B</td>
-<td>On-policy，SARSA 的下一动作也由当前行为策略采样</td>
-<td>Online，数据由当前交互产生</td>
-<td>Model-free，无转移或奖励模型</td>
-</tr>
-<tr class="odd">
-<td>C</td>
-<td>若描述日志与目标的关系，属于 off-policy 数据</td>
-<td>Offline，只用固定历史日志</td>
-<td>Model-based，利用学到的模型规划</td>
-</tr>
-</tbody>
-</table>
-<p>On/off-policy 问谁采样、谁被优化。Online/offline 问学习时能否采集新环境数据。Model-based/model-free 问是否利用环境模型进行预测或规划。</p>
-<p>评分为每个案例 3 分、概括维度 1 分。</p>
-</div></details><h3 id="mock-5" lang="ko">5. DQN과 Double DQN（10점）</h3><div lang="ko"><p>다음 상태 <span class="math inline">\(s&#39;\)</span>에서 두 행동에 대한 온라인 네트워크 출력은 <span class="math inline">\((5,3)\)</span>, 목표 네트워크 출력은 <span class="math inline">\((2,4)\)</span>이다. <span class="math inline">\(r=1,\ \gamma=0.9\)</span>일 때 DQN과 Double DQN 목표값을 각각 구하시오. 경험 재현과 목표 네트워크가 각각 완화하는 문제, deadly triad의 세 요소를 설명하시오.</p>
-</div><details><summary>查看第 5 题参考答案与评分点</summary><div class="dbody"><ul>
-<li>DQN 用目标网络同时选动作和估值，<span class="math inline">\(y=1+0.9\max(2,4)=4.6\)</span>。</li>
-<li>Double DQN 用在线网络选动作 1，再用目标网络给动作 1 估值，<span class="math inline">\(y=1+0.9(2)=2.8\)</span>。拆开选择与估值可以缓解最大化造成的过估计。</li>
-<li>经验回放通过随机抽取历史转移来降低相邻样本的相关性，并复用数据。目标网络暂时固定目标参数，减缓训练目标随在线网络同时变化的问题。Deadly triad 是<strong>函数逼近、bootstrap 和 off-policy 学习</strong>。</li>
+</div>
+</details>
+
+<details open>
+<summary>② 两题是公式推导（全场最重要的一句）</summary>
+<div class="dbody">
+<p class="kv">「수식은 설명을 했는데 수식 유도는 설명 안 했다. 그건 나올 수 있어요.」</p>
+<ul>
+<li><strong>课上只要出现过公式（哪怕没推），推导就可能被考。</strong></li>
+<li>笔记补充：「수식 유도는 강의 슬라이드에 나온 내용 위주」→ 只从幻灯片里出，不会凭空造。</li>
+<li><strong>含义</strong>：把「幻灯片里出现过、但课上没推」的公式全部列出来，自己补推导。这是最高性价比的复习动作。</li>
 </ul>
-<p>评分为两个目标值各 2 分、回放与目标网络各 2 分、三要素 2 分。</p>
-</div></details><h3 id="mock-6" lang="ko">6. 정책 경사와 baseline（10점）</h3><div lang="ko"><p>상태 <span class="math inline">\(s\)</span>에서 행동 1의 확률은 <span class="math inline">\(\sigma(\theta)=0.25\)</span>이다. 행동 1을 뽑았고 관측한 return은 <span class="math inline">\(6\)</span>, 상태 baseline은 <span class="math inline">\(4\)</span>이다. <span class="math inline">\(\partial_\theta\log\pi_\theta(1\mid s)\)</span>를 구하고 baseline 사용 전후의 단일 샘플 경사 추정치를 계산하시오. 상태에만 의존하는 baseline이 기댓값을 바꾸지 않는 이유를 식으로 보이시오.</p>
-</div><details><summary>查看第 6 题参考答案与评分点</summary><div class="dbody"><p><span class="math inline">\(\partial_\theta\log\sigma(\theta)=1-\sigma(\theta)=0.75\)</span>。单样本估计原为 <span class="math inline">\(6(0.75)=4.5\)</span>，减去 baseline 后为 <span class="math inline">\((6-4)(0.75)=1.5\)</span>。</p>
-<p>固定状态 <span class="math inline">\(s\)</span>，对动作按当前策略求期望： <span class="math display">\[
-\sum_a\pi_\theta(a\mid s)b(s)\nabla_\theta\log\pi_\theta(a\mid s)
-=b(s)\sum_a\nabla_\theta\pi_\theta(a\mid s)
-=b(s)\nabla_\theta 1=0.
-\]</span> 因此减去这个 baseline 不改变策略梯度估计的期望。在策略梯度这一项里，baseline 作为系数使用。</p>
-<p>评分为 score 导数 2 分、两个估计各 2 分、证明 4 分。</p>
-</div></details><h3 id="mock-7" lang="ko">7. PPO-Clip（10점）</h3><div lang="ko"><p><span class="math inline">\(\epsilon=0.2\)</span>이다. 표본 A의 <span class="math inline">\((r_t,\hat A_t)=(1.35,2)\)</span>, 표본 B의 <span class="math inline">\((r_t,\hat A_t)=(0.70,-3)\)</span>이다. 각 표본에서 unclipped 항, clipped 항 및 실제 PPO-Clip 목적함수 항을 구하시오. 두 표본에서 목적함수가 각각 어떤 방향의 추가 정책 변화를 유도하지 않는지 설명하시오.</p>
-</div><details><summary>查看第 7 题参考答案与评分点</summary><div class="dbody"><p>PPO 最大化逐样本目标 <span class="math inline">\(\min(r_t\hat A_t,\operatorname{clip}(r_t,0.8,1.2)\hat A_t)\)</span>。</p>
+</div>
+</details>
+
+<details open>
+<summary>③ 只考课上讲过的</summary>
+<div class="dbody">
+<p class="kv">「우리가 수업 때 했던 것들 나오고, 수업에서 다루지 않고… 수업 렉스노트에 있지만 수업하지 않았다. 그거는 안 나옵니다.」</p>
+<ul><li><strong>含义</strong>：不要再啃讲义里没讲的小节（附录、扩展算法）。省下的时间全投到课上讲过的推导。</li></ul>
+</div>
+</details>
+
+<details open>
+<summary>④ 语言二选一</summary>
+<div class="dbody">
+<p class="kv">「영어나 한국어 둘 중에 한 개는 쓰셔야 합니다.」</p>
+<ul>
+<li>中文答卷不行；必须<strong>全卷同一种语言</strong>。</li>
+<li><strong>建议用英文</strong>：术语、公式、符号本来就是英文／希腊字母，不需要翻译成本；韩文要处理敬语与语体，说明性长句更费时。教授看的是逻辑与步骤，不是语法。详见 <a href="#s14-7">§14.7</a>。</li>
+</ul>
+</div>
+</details>
+
+<details open>
+<summary>⑤ 解题过程算分，而且要看「干不干净」</summary>
+<div class="dbody">
+<p class="kv">「풀이 과정이 다 전체에 들어갑니다… 풀이 과정과 전달을 좀 깔끔하게 써주셔야 합니다… 스텝 1 요리 썼다가 스텝 2 요리 썼다가 하면 안 돼요.」</p>
+<ul>
+<li>教授明确抱怨过「步骤顺序乱写」。</li>
+<li><strong>含义</strong>：每题写成 <code>Step 1 / Step 2 / Step 3</code>，编号连续、上下对应，最后把答案框起来。这不是形式主义，是直接给分点。</li>
+</ul>
+</div>
+</details>
+
+<details open>
+<summary>⑥ 试卷版面</summary>
+<div class="dbody">
+<p class="kv">「앞장은 문제, 뒷장은 문제장일 거예요… 계산이 그냥 뒷장에 쓰시고 앞장에는 딱 깔끔하게 전달 위주로 풀이를 써주시면 좋을 것 같아요.」</p>
+<ul><li>正面写「给人看的解答」，背面当草稿纸。<strong>先在背面算，再把整理好的过程抄到正面</strong>，别在正面涂改。</li></ul>
+</div>
+</details>
+
+<details open>
+<summary>⑦ Transformer 在范围内</summary>
+<div class="dbody">
+<p class="kv">「마지막 첫째가 있잖아요. 그, 트랜스포머. 질문 있으신가요?」</p>
+<ul><li>教授在确认范围时专门点名 Transformer 作为最后一块内容 → Attention、MHA/GQA/MQA、RoPE、pre-LN/post-LN、复杂度要能写。</li></ul>
+</div>
+</details>
+
+<details open>
+<summary>⑧ 项目内容可能出（低确信）</summary>
+<div class="dbody">
+<p class="kv">「프로젝트가 있는데 뭐, 나올 수도 있겠죠.」</p>
+<ul><li>很含糊。可能指「项目里用过的概念作为背景出现」，而不是考各组的具体结果。</li>
+<li><strong>含义</strong>：把课上讲过的 CFG-RL（classifier-free guidance 用到 RL）、offline RL、TD(\(\lambda\))、价值函数逼近这些<strong>方法本身</strong>弄懂即可，不背各组数字。</li></ul>
+</div>
+</details>
+
+<details open>
+<summary>⑨ 2024–2025 评价交叉验证</summary>
+<div class="dbody">
+<ul>
+<li>全 서술형、闭卷、前半理论 + 后半生成模型都考、不做实现题、给分宽松。</li>
+<li>与录音不矛盾：录音说的「解题过程」= 推导过程 + 计算过程，不是编程。</li>
+</ul>
+</div>
+</details>
+
+<h3 id="s14-3">14.3 试卷结构预测</h3>
+<p>60 分钟 / 9 题，最可能的配比：</p>
+<div class="tablewrap">
 <table>
-<thead>
-<tr class="header">
-<th>样本</th>
-<th>未剪裁项</th>
-<th>剪裁项</th>
-<th>取 min 后</th>
-</tr>
-</thead>
+<thead><tr><th>#</th><th>题型</th><th>内容</th><th>分值</th><th>时间</th></tr></thead>
 <tbody>
-<tr class="odd">
-<td>A</td>
-<td><span class="math inline">\(1.35(2)=2.70\)</span></td>
-<td><span class="math inline">\(1.2(2)=2.40\)</span></td>
-<td><span class="math inline">\(2.40\)</span></td>
-</tr>
-<tr class="even">
-<td>B</td>
-<td><span class="math inline">\(0.70(-3)=-2.10\)</span></td>
-<td><span class="math inline">\(0.8(-3)=-2.40\)</span></td>
-<td><span class="math inline">\(-2.40\)</span></td>
-</tr>
+<tr><td>1</td><td><strong>推导</strong></td><td>Bellman 期望方程 或 策略梯度定理</td><td>12</td><td>10 min</td></tr>
+<tr><td>2</td><td><strong>推导</strong></td><td>ELBO / DDPM 化简 / TRPO 下界 / DPO 之一</td><td>12</td><td>10 min</td></tr>
+<tr><td>3</td><td>概念</td><td>on-policy vs off-policy（＋ MC vs TD）</td><td>10</td><td>5 min</td></tr>
+<tr><td>4</td><td>概念／短推</td><td>DP 收敛性（压缩映射）或 策略改进定理</td><td>10</td><td>6 min</td></tr>
+<tr><td>5</td><td>概念</td><td>函数逼近 / deadly triad / DQN 三件套</td><td>10</td><td>5 min</td></tr>
+<tr><td>6</td><td>计算</td><td>TD 更新 / n-step / GAE / PPO clip</td><td>12</td><td>8 min</td></tr>
+<tr><td>7</td><td>生成模型</td><td>GAN 最优判别器 或 WGAN 对偶 或 VAE vs Diffusion</td><td>12</td><td>7 min</td></tr>
+<tr><td>8</td><td>LLM</td><td>Transformer（attention 公式／复杂度）或 RLHF→DPO</td><td>12</td><td>6 min</td></tr>
+<tr><td>9</td><td>综合</td><td>给场景选方法 + 说明理由</td><td>10</td><td>5 min</td></tr>
 </tbody>
 </table>
-<p>A 的优势为正，比例升到 <span class="math inline">\(1.2\)</span> 后，这个样本的目标项对进一步升高已经持平。B 的优势为负，比例降到 <span class="math inline">\(0.8\)</span> 后，这个样本的目标项对进一步降低已经持平。负优势乘进去会反转大小关系，最后仍取较小值。</p>
-<p>评分为两行计算各 3 分、两种方向解释各 2 分。</p>
-</div></details><h3 id="mock-8" lang="ko">8. 표준 GAN과 WGAN（8점）</h3><div lang="ko"><p><span class="math inline">\(p_{\rm data}(x)\)</span>와 <span class="math inline">\(p_g(x)\)</span>가 주어졌다고 하자. 표준 GAN의 최적 판별기 <span class="math inline">\(D^*(x)\)</span>를 유도하시오. 이어서 <span class="math inline">\(p_{\rm data}=\delta_0,\ p_g=\delta_a\)</span>, <span class="math inline">\(a\ne0\)</span>일 때 JS divergence와 <span class="math inline">\(W_1\)</span>의 값을 비교하고, 두 분포가 가까워짐을 어떤 값이 반영하는지 설명하시오.</p>
-</div><details><summary>查看第 8 题参考答案与评分点</summary><div class="dbody"><p>固定生成器，对每个 <span class="math inline">\(x\)</span> 最大化 <span class="math inline">\(p_{\rm data}(x)\log D(x)+p_g(x)\log(1-D(x))\)</span>。对 <span class="math inline">\(D\)</span> 求导，令 <span class="math inline">\(\frac{p_{\rm data}}D-\frac{p_g}{1-D}=0\)</span>，得 <span class="math inline">\(D^*(x)=p_{\rm data}(x)/(p_{\rm data}(x)+p_g(x))\)</span>。两个密度均为正时目标严格凹，只有一个密度为正时，最大值在相应端点。</p>
-<p>当 <span class="math inline">\(a\ne0\)</span>，两点质量的支撑不重叠。混合分布在每个点各放 <span class="math inline">\(1/2\)</span> 的质量，所以两个相对混合分布的 KL 都是 <span class="math inline">\(\ln 2\)</span>，JS 也是 <span class="math inline">\(\ln 2\)</span>。<span class="math inline">\(W_1=|a|\)</span>，因为要把一单位质量从 0 移到 <span class="math inline">\(a\)</span>。<span class="math inline">\(a\to0\)</span> 时 <span class="math inline">\(W_1\to0\)</span>，反映了两点在空间中接近。</p>
-<p>评分为判别器推导 4 分、两个距离各 1 分、解释 2 分。</p>
-</div></details><h3 id="mock-9" lang="ko">9. VAE와 DDPM（10점）</h3><div lang="ko"><p>VAE의 ELBO를 쓰고 두 항의 역할 및 <span class="math inline">\(\log p_\theta(x)\)</span>의 하한인 이유를 설명하시오. 이어서 DDPM에서 <span class="math inline">\(x_t=\sqrt{\alpha_t}x_{t-1}+\sqrt{1-\alpha_t}\epsilon_t\)</span>, <span class="math inline">\(\epsilon_t\sim\mathcal N(0,I)\)</span>이며 각 단계의 잡음은 독립이다. <span class="math inline">\(\alpha_1=0.8,\ \alpha_2=0.5\)</span>일 때 <span class="math inline">\(q(x_2\mid x_0)\)</span>의 평균과 공분산을 구하고, 어떤 방향의 전이를 학습하는지 설명하시오.</p>
-</div><details><summary>查看第 9 题参考答案与评分点</summary><div class="dbody"><p><span class="math display">\[
-\mathcal L(x)=\mathbb E_{q_\phi(z\mid x)}[\log p_\theta(x\mid z)]
--D_{\rm KL}(q_\phi(z\mid x)\|p(z)).
-\]</span> 第一项鼓励用采到的潜变量重建输入，第二项让近似后验接近先验。由 Bayes 公式，<span class="math inline">\(\log p_\theta(x)-\mathcal L(x)=D_{\rm KL}(q_\phi(z\mid x)\|p_\theta(z\mid x))\ge0\)</span>，所以它是下界。</p>
-<p><span class="math inline">\(x_2=\sqrt{0.4}x_0+\sqrt{0.5(1-0.8)}\epsilon_1+\sqrt{1-0.5}\epsilon_2\)</span>。独立性给出协方差 <span class="math inline">\((0.1+0.5)I=0.6I\)</span>，故 <span class="math inline">\(q(x_2\mid x_0)=\mathcal N(\sqrt{0.4}x_0,0.6I)\)</span>。前向加噪由日程固定，模型学习反向去噪转移 <span class="math inline">\(p_\theta(x_{t-1}\mid x_t)\)</span>。</p>
-<p>评分为 ELBO、两项含义和下界 5 分，均值与协方差 4 分，学习方向 1 分。</p>
-</div></details><h3 id="mock-10" lang="ko">10. LLM의 선호도 후학습（10점）</h3><div lang="ko"><p>프롬프트 <span class="math inline">\(x\)</span>에 대한 선호 응답 <span class="math inline">\(y_w\)</span>와 비선호 응답 <span class="math inline">\(y_l\)</span>이 주어졌다. 보상 모델을 학습한 뒤 PPO를 적용하는 RLHF의 절차와 DPO가 선호 쌍을 사용하는 방법을 비교하시오. DPO에서 정책과 참조 정책의 로그 확률 차이를 사용하는 식을 쓰고, 두 응답의 로그 확률이 모두 같은 양만큼 증가하면 그 선호 쌍의 손실이 변하는지 설명하시오.</p>
-</div><details><summary>查看第 10 题参考答案与评分点</summary><div class="dbody"><p>典型 PPO-RLHF 先以 SFT 模型为起点，用人类偏好对训练奖励模型。然后当前策略生成响应，奖励模型给分，PPO 用奖励更新策略，通常同时加入相对参考策略的 KL 惩罚。DPO 直接用偏好对训练策略，将其相对参考模型的对数概率变化拿来构造偏好分数： <span class="math display">\[
-z=\beta\left[
-\log\frac{\pi_\theta(y_w\mid x)}{\pi_{\rm ref}(y_w\mid x)}
--\log\frac{\pi_\theta(y_l\mid x)}{\pi_{\rm ref}(y_l\mid x)}
-\right],\qquad \mathcal L_{\rm DPO}=-\log\sigma(z).
-\]</span> 当参考策略固定，且当前策略的两条<strong>完整响应</strong>的 log 概率各加同一个 <span class="math inline">\(c\)</span>，括号中的 <span class="math inline">\(+c\)</span> 与 <span class="math inline">\(-c\)</span> 抵消，因此这个偏好对的损失不变。</p>
-<p>评分为 PPO-RLHF 过程 3 分、DPO 的用法与公式 5 分、抵消解释 2 分。</p>
-</div></details></section>
+</div>
+<p class="kv">也可能出现「一题里既有推导又有解释」的复合题，那就变成 7 题。无论如何，<strong>2 题推导 + 4 题概念 + 2 题计算/生成 + 1 题综合</strong> 这个骨架可用于模拟练习。</p>
+
+<h3 id="s14-4">14.4 必背推导 TOP 8（按被考概率排序）</h3>
+<p>每题给 5–6 行骨架。考场上照骨架展开、编号、加一句「为什么可以这样」。点开看。</p>
+
+<details open>
+<summary>★★★ 1. Bellman 期望方程（最可能，且最容易拿满分）</summary>
+<div class="dbody">
+<ol>
+<li><p><strong>展开回报。</strong> 把下一步奖励从总回报中拆出来。</p>
+$$G_t = R_{t+1}+\gamma G_{t+1}.$$</li>
+<li><p><strong>写出价值的定义。</strong> 从状态 \(s\) 出发，按策略 \(\pi\) 行动时的期望回报。</p>
+$$v_\pi(s)=\mathbb E_\pi[G_t\mid S_t=s].$$</li>
+<li><p><strong>按第一次转移分情况。</strong> 用 \(C\) 简记下面这一组条件。</p>
+$$\begin{aligned}
+C:\quad & S_t=s,\quad A_t=a,\\
+        & S_{t+1}=s',\quad R_{t+1}=r.
+\end{aligned}$$
+$$\begin{aligned}
+v_\pi(s)
+&=\sum_a \pi(a\mid s)\sum_{s',r} p(s',r\mid s,a)\\
+&\qquad{}\cdot\bigl[r+\gamma\,\mathbb E_\pi[G_{t+1}\mid C]\bigr].
+\end{aligned}$$</li>
+<li><p><strong>用马尔可夫性。</strong> 到了 \(s'\) 以后，环境的后续转移和策略的后续决策由当前状态决定。</p>
+$$\begin{aligned}
+\mathbb E_\pi[G_{t+1}\mid C]
+&=\mathbb E_\pi[G_{t+1}\mid S_{t+1}=s']\\
+&=v_\pi(s').
+\end{aligned}$$</li>
+<li><p><strong>代回，得到 Bellman 期望方程。</strong></p>
+$$\begin{aligned}
+v_\pi(s)
+&=\sum_a \pi(a\mid s)\sum_{s',r} p(s',r\mid s,a)\\
+&\qquad{}\cdot\bigl[r+\gamma\,v_\pi(s')\bigr].
+\end{aligned}$$</li>
+</ol>
+<p><strong>必须写的一句</strong>：\(\gamma\) 来自回报的定义，不是额外假设。</p>
+</div>
+</details>
+
+<details open>
+<summary>★★★ 2. 策略梯度定理</summary>
+<div class="dbody">
+<ol>
+<li><p>写出有限回合的未折扣目标。</p>$$J(\theta)=\sum_\tau P_\theta(\tau)R(\tau)$$</li>
+<li><p>对参数求导。</p>$$\nabla_\theta J=\sum_\tau\nabla_\theta P_\theta(\tau)R(\tau)$$</li>
+<li><p>用对数导数技巧。</p>$$\nabla_\theta P_\theta=P_\theta\nabla_\theta\log P_\theta$$</li>
+<li><p>展开轨迹的对数概率。</p>$$\begin{aligned}\log P_\theta(\tau)&=\log\rho(s_0)+\sum_t\log\pi_\theta(a_t\mid s_t)\\&\quad+\sum_t\log p(s_{t+1}\mid s_t,a_t).\end{aligned}$$</li>
+<li><p>初始分布与环境动力学的导数为零。</p>$$\nabla_\theta\log P_\theta(\tau)=\sum_t\nabla_\theta\log\pi_\theta(a_t\mid s_t)$$</li>
+<li><p>给定动作前的历史，当前 score 的条件均值为零，所以过去奖励的交叉项消失。</p>$$\nabla_\theta J=\mathbb E_{\pi_\theta}\!\left[\sum_t \nabla_\theta\log\pi_\theta(A_t\mid S_t)G_t\right]$$</li>
+</ol>
+<p><strong>必须写的一句</strong>：环境动力学与初始分布不含 \(\theta\)，所以 disappear。</p>
+</div>
+</details>
+
+<details open>
+<summary>★★★ 3. ELBO（VAE）</summary>
+<div class="dbody">
+<ol>
+<li><p>写出边缘似然。</p>$$\log p(x)=\log\int p(x,z)\,dz$$</li>
+<li><p>引入覆盖联合分布支撑的近似后验。</p>$$\log p(x)=\log\mathbb E_{z\sim q(z\mid x)}\!\left[\frac{p(x,z)}{q(z\mid x)}\right]$$</li>
+<li><p>对凹函数对数用 Jensen 不等式。</p>$$\log p(x)\ge\mathbb E_q[\log p(x,z)-\log q(z\mid x)]=\mathrm{ELBO}$$</li>
+<li><p>用后验 KL 表示差距。</p>$$\log p(x)-\mathrm{ELBO}=D_{\mathrm{KL}}(q(z\mid x)\|p(z\mid x))\ge0$$</li>
+<li><p>拆成重构项与先验 KL。</p>$$\mathrm{ELBO}=\mathbb E_q[\log p(x\mid z)]-D_{\mathrm{KL}}(q(z\mid x)\|p(z))$$</li>
+</ol>
+<p>要点：Jensen 给下界，KL 非负给「差距」的第二种解释，两个说法都要会。</p>
+</div>
+</details>
+
+<details open>
+<summary>★★★ 4. DDPM：闭式边缘 + 化简成噪声 MSE</summary>
+<div class="dbody">
+<ol>
+<li><p>写出单步加噪。</p>$$q(x_t\mid x_{t-1})=\mathcal N(\sqrt{1-\beta_t}\,x_{t-1},\beta_t I)$$</li>
+<li><p>定义单步与累计信号系数。</p>$$\alpha_t=1-\beta_t,\qquad\bar\alpha_t=\prod_{j=1}^{t}\alpha_j$$</li>
+<li><p>由独立高斯噪声的方差相加，归纳得到闭式边缘。</p>$$q(x_t\mid x_0)=\mathcal N(\sqrt{\bar\alpha_t}\,x_0,(1-\bar\alpha_t)I)$$</li>
+<li><p>ELBO 分为先验 KL、逐步 KL 与重构项。逐步 KL 使用可计算的前向后验。</p>$$q(x_{t-1}\mid x_t,x_0)$$</li>
+<li><p>用预测噪声参数化反向均值，逐步 Gaussian KL 化成带权噪声 MSE。</p>$$\lVert\epsilon-\epsilon_\theta(x_t,t)\rVert^2$$</li>
+<li><p>去掉时间步权重，得到简化训练目标。</p>$$\begin{aligned}x_t&=\sqrt{\bar\alpha_t}\,x_0+\sqrt{1-\bar\alpha_t}\,\epsilon,\\ \mathcal L_{\mathrm{simple}}&=\mathbb E_{t,x_0,\epsilon}[\lVert\epsilon-\epsilon_\theta(x_t,t)\rVert^2].\end{aligned}$$</li>
+</ol>
+<p>必背：\(\bar\alpha_t\) 的定义与 \(x_t=\sqrt{\bar\alpha_t}x_0+\sqrt{1-\bar\alpha_t}\epsilon\) 这一个重参数式子。</p>
+</div>
+</details>
+
+<details>
+<summary>★★☆ 5. GAN 最优判别器</summary>
+<div class="dbody">
+<ol>
+<li><p>令 \(p\) 为数据分布，\(q\) 为生成分布。</p>$$V(G,D)=\mathbb E_p[\log D(x)]+\mathbb E_q[\log(1-D(x))]$$</li>
+<li><p>逐点求导并令其为零。</p>$$\frac{p(x)}{D(x)}-\frac{q(x)}{1-D(x)}=0$$</li>
+<li><p>解出最优判别器。</p>$$D^*(x)=\frac{p(x)}{p(x)+q(x)}$$</li>
+<li><p>代回原始目标。</p>$$V(G,D^*)=-2\log 2+2\,\mathrm{JS}(p,q)$$</li>
+<li><p>在支撑始终分离的参数区域，最优判别器下的目标是常数，梯度为零。</p>$$\mathrm{JS}(p,q)=\log 2$$</li>
+</ol>
+</div>
+</details>
+
+<details>
+<summary>★★☆ 6. TRPO 的单调改进下界（CPI）</summary>
+<div class="dbody">
+<ol>
+<li><p>先用最大状态总变差控制代理目标误差。</p>$$\alpha=\max_s D_{\mathrm{TV}}(\pi(\cdot\mid s),\pi^{\prime}(\cdot\mid s))$$</li>
+<li><p>用 Pinsker 不等式改写。</p>$$D_{\mathrm{TV}}^2\le \tfrac12 D_{\mathrm{KL}}$$</li>
+<li><p>写出较松的 KL 版下界。令 \(arepsilon=\max_{s,a}|A^\pi(s,a)|\)。</p>$$\begin{aligned}J(\pi^\prime)&\ge L_\pi(\pi^\prime)\\&\quad-\frac{4\varepsilon\gamma}{(1-\gamma)^2}\max_s D_{\mathrm{KL}}(\pi(\cdot\mid s)\|\pi^\prime(\cdot\mid s)).\end{aligned}$$</li>
+<li><p>若新策略的保守下界至少达到旧策略的表现，就能保证不回退。实用版用 KL 约束、共轭梯度和线搜索。</p></li>
+</ol>
+</div>
+</details>
+
+<details>
+<summary>★★☆ 7. DPO（从 KL 正则 RLHF 目标推）</summary>
+<div class="dbody">
+<ol>
+<li><p>固定提示 \(x\)，写出 KL 正则目标。</p>$$\max_\pi\left\{\mathbb E_{y\sim\pi}[r(x,y)]-\beta D_{\mathrm{KL}}(\pi\|\pi_{\mathrm{ref}})\right\}$$</li>
+<li><p>写出闭式最优策略。</p>$$\pi^*(y\mid x)\propto\pi_{\mathrm{ref}}(y\mid x)\exp(r(x,y)/\beta)$$</li>
+<li><p>反解奖励。归一化常数只依赖 \(x\)。</p>$$r(x,y)=\beta\log\frac{\pi^*(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}+c(x)$$</li>
+<li><p>代入 Bradley–Terry。奖励相减时常数抵消。</p>$$\Pr(y_w\succ y_l\mid x)=\sigma(r(x,y_w)-r(x,y_l))$$</li>
+<li><p>令 \(\ell_	heta(y)=\log[\pi_	heta(y\mid x)/\pi_{\mathrm{ref}}(y\mid x)]\)，写出 DPO 损失。</p>$$\mathcal L_{\mathrm{DPO}}=-\mathbb E[\log\sigma(\beta[\ell_\theta(y_w)-\ell_\theta(y_l)])]$$</li>
+</ol>
+<p>要点：DPO 没有奖励模型、没有在线采样，奖励被「隐式」定义成策略与参考策略的对数比。</p>
+</div>
+</details>
+
+<details>
+<summary>★☆☆ 8. WGAN 的 Kantorovich–Rubinstein 对偶</summary>
+<div class="dbody">
+<ol>
+<li><p>先写最优传输形式。</p>$$W_1(p,q)=\inf_{\eta\in\Pi(p,q)}\mathbb E_{(x,y)\sim\eta}[\lVert x-y\rVert]$$</li>
+<li><p>写出 Kantorovich–Rubinstein 对偶。</p>$$W_1(p,q)=\sup_{\lVert f\rVert_{\mathrm{Lip}}\le1}\{\mathbb E_p[f]-\mathbb E_q[f]\}$$</li>
+<li><p>若两分布不同并能被测试函数区分，去掉 Lipschitz 约束后可放大函数使目标无界。</p></li>
+<li><p>实践中用权重裁剪或在插值样本上加梯度惩罚。</p></li>
+<li><p>即使支撑不重叠，Wasserstein 距离也能随两分布的位置变化，因而可以提供训练信号。</p></li>
+</ol>
+</div>
+</details>
+
+<h3 id="s14-5">14.5 概念题高频 12 组（每组一句话答案）</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th>组</th><th>一句话答案</th></tr></thead>
+<tbody>
+<tr><td>on / off-policy</td><td>产生数据的策略是否就是被评估／改进的策略；Q-learning 的 target 用 max 所以 off，SARSA 用实际 \(A'\) 所以 on</td></tr>
+<tr><td>MC / TD</td><td>MC 用完整回报，无偏高方差；TD 用一步自举，有偏低方差、可在线</td></tr>
+<tr><td>DP / MC</td><td>DP 需要模型、对所有后继取期望；MC 不需要模型、只沿实际轨迹</td></tr>
+<tr><td>值方法 / 策略方法</td><td>前者先学 \(V/Q\) 再隐式导出策略（需 argmax）；后者直接对 \(J(\theta)\) 求梯度（支持连续／随机）</td></tr>
+<tr><td>TRPO / PPO</td><td>硬 KL 约束 + 二阶；软 clip + 一阶、易并行</td></tr>
+<tr><td>GAN / WGAN</td><td>JS 散度会饱和；Wasserstein 距离即使不重叠也有梯度</td></tr>
+<tr><td>VAE / Diffusion</td><td>一个是单步隐变量，一个是 \(T\) 层固定编码器的层级 VAE；同一个 ELBO，分解粒度不同</td></tr>
+<tr><td>RLHF / DPO</td><td>前者在线 RL + 奖励模型；后者把最优策略闭式反解，直接用偏好对</td></tr>
+<tr><td>PPO / GRPO</td><td>GRPO 去掉 critic，用组内均值／标准差当 baseline</td></tr>
+<tr><td>AR / Diffusion LM</td><td>前者严格左到右、似然精确；后者可并行、可任意顺序、可编辑</td></tr>
+<tr><td>model-free / model-based</td><td>是否显式学／用 \(p(s',r\mid s,a)\)；Dyna 是两者混合</td></tr>
+<tr><td>offline / off-policy</td><td>offline 指不能交互、只有固定数据集；off-policy 指数据策略 ≠ 目标策略。两个维度</td></tr>
+</tbody>
+</table>
+</div>
+<p class="kv">这 12 组正好覆盖评价里被吐槽的「概念混在一起」，也是教授最容易出「비교해서 설명하시오」的地方。</p>
+
+<h3 id="s14-6">14.6 计算题模板（背式子 + 代数字）</h3>
+<ol>
+<li><p>TD(0)</p>$$V(S)\leftarrow V(S)+\alpha[R+\gamma V(S^\prime)-V(S)]$$</li>
+<li><p>\(n\)-step</p>$$G_{t:t+n}=\sum_{k=0}^{n-1}\gamma^kR_{t+k+1}+\gamma^n V(S_{t+n})$$</li>
+<li><p>GAE</p>$$\begin{aligned}\delta_t&=R_{t+1}+\gamma V(S_{t+1})-V(S_t),\\\hat A_t&=\sum_{\ell\ge0}(\gamma\lambda)^\ell\delta_{t+\ell}.\end{aligned}$$</li>
+<li><p>PPO-Clip。正优势时，平坦分支的值为 \((1+\epsilon)\hat A_t\)。</p>$$L^{\mathrm{CLIP}}=\mathbb E[\min(r_t\hat A_t,\operatorname{clip}(r_t,1-\epsilon,1+\epsilon)\hat A_t)]$$</li>
+<li><p>重要性采样比率</p>$$\rho_{t:T-1}=\prod_{k=t}^{T-1}\frac{\pi(A_k\mid S_k)}{b(A_k\mid S_k)}$$</li>
+</ol>
+<p>生成模型／LLM 侧：</p>
+<ol>
+<li><p>对角高斯到标准正态的 KL</p>$$D_{\mathrm{KL}}=\tfrac12\sum_j[\mu_j^2+\sigma_j^2-1-\log\sigma_j^2]$$</li>
+<li><p>Attention 的混合成本为 \(O(T^2d)\)。KV cache 每层缓存 K 和 V，设每个数占 \(b\) 字节。</p>$$M_{\mathrm{KV}}=2LGd_hTb=2\cdot80\cdot8\cdot128\cdot8192\cdot2\ \text{bytes}\approx2.68\ \mathrm{GB}$$</li>
+<li><p>在覆盖条件成立时，用重要性采样改写期望。</p>$$\mathbb E_q\!\left[\frac{p(x)}{q(x)}f(x)\right]=\mathbb E_p[f(x)]$$</li>
+</ol>
+
+<h3 id="s14-7">14.7 为什么建议用英文作答</h3>
+<div class="tip">
+<span class="bt">三条理由</span>
+<ol>
+<li>所有术语、公式、符号本来就是英文／希腊字母，用英文写没有翻译成本。</li>
+<li>韩文答题要处理敬语／语体，容易在「说明性长句」上花时间；英文短句更省时。</li>
+<li>教授明确说两种都接受，且都不是我们的母语 —— 他看的是<strong>逻辑与步骤</strong>，不是语法。</li>
+</ol>
+<p><strong>唯一注意</strong>：同一张卷子只能用一种。决定英文后，连标题、图注都写英文。</p>
+</div>
+
+<p><strong>英文答题句式（直接背，考场套）：</strong></p>
+<pre><code>The Bellman expectation equation is derived as follows.
+By the law of total expectation, we condition on the next state.
+Since the transition dynamics do not depend on θ, this term vanishes.
+This is because ... / The reason is that ...
+In contrast, ... / Unlike MC, TD bootstraps from its own estimate.
+Therefore, ... / Hence, we obtain ...
+Note that γ comes from the definition of the return, not from an extra assumption.
+The key difference is whether the behavior policy equals the target policy.
+This bound is conservative because the second term penalizes the approximation error.
+As a result, the update is biased but has much lower variance.</code></pre>
+
+<p><strong>每题写死三段：</strong></p>
+<pre><code>1) State the result (formula or one-sentence claim)
+2) Derive / justify (2–3 numbered steps)
+3) Contrast or failure case (one sentence)</code></pre>
+
+<h3 id="s14-8">14.8 60 分钟时间分配（按 9 题）</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th>阶段</th><th>时间</th><th>动作</th></tr></thead>
+<tbody>
+<tr><td>扫卷</td><td>0–4 min</td><td>标出 2 题推导，先做最熟的概念题</td></tr>
+<tr><td>概念题 ×4</td><td>4–24 min</td><td>每题 5 分钟，三段式，写完立刻走</td></tr>
+<tr><td>推导题 ×2</td><td>24–44 min</td><td>每题 10 分钟，Step 编号，公式一行一个</td></tr>
+<tr><td>计算题 ×2</td><td>44–54 min</td><td>先写公式再代数，中间量留在背面</td></tr>
+<tr><td>检查</td><td>54–60 min</td><td>只查：语言是否统一、单位／量纲、有没有漏小问</td></tr>
+</tbody>
+</table>
+</div>
+<div class="warn">
+<span class="bt">如果实际只有 30 分钟</span>
+<p>只做 2 题推导 + 3 题最有把握的概念，其余写「key formula + 一句结论」，<strong>绝不空白</strong>。</p>
+</div>
+
+<h3 id="s14-9">14.9 最后 48 小时计划</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th>时间</th><th>内容</th><th>产出</th></tr></thead>
+<tbody>
+<tr><td>12/7 晚</td><td>背 §14.4 的 1、2、3（Bellman / PG / ELBO），各手写 2 遍</td><td>能默写骨架</td></tr>
+<tr><td>12/8 上午</td><td>背 §14.4 的 4、5、7（DDPM / GAN-D* / DPO）+ §14.5 十二组对照</td><td>能 3 分钟讲清每组差异</td></tr>
+<tr><td>12/8 下午</td><td>做 <a href="#s13">§13</a> 的 §02、§04、§05、§08、§10（挑 20 题），全部<strong>用英文写</strong></td><td>手感 + 英文句式</td></tr>
+<tr><td>12/8 晚</td><td>全真模拟：9 题 / 60 分钟，闭卷，只用英文（A 卷 / B 卷）</td><td>时间感</td></tr>
+<tr><td>12/9 早</td><td>只看 §14.4 骨架 + §14.5 表格 + §14.7 句式</td><td>上场</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="s14-10">14.10 风险与不确定项</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th>风险</th><th>说明</th><th>对策</th></tr></thead>
+<tbody>
+<tr><td>时长 30 vs 60 分钟</td><td>录音出现「30 분」，笔记写 1 小时</td><td>按 45 分钟练，留缓冲</td></tr>
+<tr><td>题量 8 vs 9</td><td>教授先说 8 后说 9</td><td>无差别，都是每题 6 分钟</td></tr>
+<tr><td>项目内容是否出</td><td>「나올 수도 있겠죠」，很含糊</td><td>只准备方法层面（offline RL、CFG、TD(\(\lambda\))），不背各组数字</td></tr>
+<tr><td>推导范围</td><td>「슬라이드 위주」，没给清单</td><td>以 §14.4 的 8 个为上限，全部覆盖</td></tr>
+<tr><td>语言</td><td>只能英／韩其一</td><td>现在就定英文，之后所有练习都用英文</td></tr>
+<tr><td>闭卷</td><td>不能带公式表</td><td>公式必须默写，尤其 DDPM 的 \(\bar\alpha_t\) 与 \(L_{\text{simple}}\)</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="def">
+<span class="bt">一句话策略</span>
+<p>这门课 60 分钟的卷子，真正决定分数的是<strong>两道推导写不写得完整</strong>，以及<strong>概念题有没有写出「对比 + 失效条件」</strong>。<br>
+剩下的时间全部投给：8 个推导骨架、12 组概念对照、5 个计算模板、1 套英文句式。</p>
+</div>
+<hr>
+<p class="kv" style="text-align:center">STA3145 期末 2026-12-09 · 本页覆盖 16 份讲义全部知识点 + 144 道分章模拟题 + 考试情报<br>
+配套：<code>04_预测题_计算篇.md</code>（24 题）· <code>05_预测题_概念篇.md</code>（24 题）· <code>08_模拟题_分章_서술형.md</code>（144 题）· <code>09_考试情报_最终版.md</code> · <code>真题/</code>（6 份外校期末）</p>
+<h2 id="s15"><span class="h2num">15</span>英文模拟卷 A / B · 补充短题</h2>
+<p>按 §14 情报练习。每套 9 题、100 分，建议闭卷计时 60 分钟，实际题量和时长以考场通知为准。每套前两题安排完整推导，部分其他题含短证或公式说明。考试可统一用英文或韩文作答，本页统一提供英文参考答案。先写公式、推理和结论，再打开答案逐步核对。</p>
+<div class="chips"><a href="#mock-a">A 卷</a><a href="#mock-b">B 卷</a><a href="#exam-extra">补充短题</a></div>
+<h3 id="mock-a">Mock A</h3><div lang="en"><h4>Problem 1 (12 marks) — Derivation</h4><p>Starting from the definition of the return</p>
+<div class="exam-equation">$$G_t=R_{t+1}+\gamma G_{t+1}$$</div>
+<p>derive the <strong>Bellman expectation equation</strong> for the state-value function \(v_{\pi}(s)\).</p>
+<p>State clearly at which step you use the Markov property, and explain why the discount factor \(\gamma \) appears in the final equation.</p>
+<hr />
+<details><summary>Show answer A1</summary><div class="dbody"><ul>
+<li>Step 1: \(G_t = R_{t+1} + \gamma  G_{t+1}\) by definition of the return.</li>
+<li>Step 2: \(v_{\pi}(s) = \mathbb{E}_{\pi}[ G_t \mid  S_t = s ]\).</li>
+<li>Step 3: condition on \(C=\{S_t=s,A_t=a,S_{t+1}=s',R_{t+1}=r\}\): $$\begin{aligned}v_\pi(s)&amp;=\sum_a\pi(a\mid s)\sum_{s',r}p(s',r\mid s,a)\\&amp;\quad{}\cdot[r+\gamma\mathbb E_\pi[G_{t+1}\mid C]].\end{aligned}$$.</li>
+<li>Step 4 (<strong>Markov property</strong>): under the Markov policy, after conditioning on the next state and reward, the expected future return depends only on \(S_{t+1} = s'\), hence $$\begin{aligned}\mathbb E_\pi[G_{t+1}\mid C]&amp;=\mathbb E_\pi[G_{t+1}\mid S_{t+1}=s']\\&amp;=v_\pi(s').\end{aligned}$$.</li>
+<li>Step 5: \(v_{\pi}(s) = \sum _a \pi (a\mid s) \sum _{s',r} p(s',r\mid s,a) [ r + \gamma  v_{\pi}(s') ]\).</li>
+<li>γ remark: \(\gamma \) enters at Step 1 from the <strong>definition of the return</strong> (geometric discounting of future rewards); it is not an extra modelling assumption added later.</li>
+<li>Full credit needs: keeping the expectation over \((a, s', r)\), and the sentence about Step 4.</li>
+</ul>
+</div></details>
+<h4>Problem 2 (12 marks) — Derivation</h4><p>Derive the <strong>evidence lower bound (ELBO)</strong> for a latent-variable model \(p(x) = \int  p(x,z) dz\).</p>
+<ol type="1">
+<li>Show the Jensen-inequality derivation.</li>
+<li>Show the equivalent decomposition \(\log p(x) = \mathrm{KL}(q(z\mid x) \mathbin{\|}  p(z\mid x)) + \mathrm{ELBO}\).</li>
+<li>Write the final form of the ELBO as reconstruction term minus KL term.</li>
+<li>State in one sentence why maximizing the ELBO is a reasonable training objective.</li>
+</ol>
+<hr />
+<details><summary>Show answer A2</summary><div class="dbody"><ul>
+<li>Step 1: \(\log p(x) = \log \int  p(x,z) dz\) — intractable.</li>
+<li>Step 2: introduce any \(q(z\mid x) &gt; 0\) and multiply/divide inside the integral: \(\log p(x) = \log \mathbb{E}_{z\sim q}[ p(x,z) / q(z\mid x) ]\).</li>
+<li>Step 3: Jensen (log is concave): \(\ge  \mathbb{E}_q[ \log p(x,z) - \log q(z\mid x) ] = \mathrm{ELBO}\).</li>
+<li>Step 4: alternative decomposition: \(\log p(x) = \mathrm{KL}(q(z\mid x)\mathbin{\|} p(z\mid x)) + \mathrm{ELBO}\), and \(\mathrm{KL} \ge  0\), so the ELBO is a lower bound; the gap is exactly the posterior approximation error.</li>
+<li>Step 5: \(\mathrm{ELBO} = \mathbb{E}_q[ \log p(x\mid z) ] - \mathrm{KL}( q(z\mid x) \mathbin{\|}  p(z) )\).</li>
+<li>Why maximize: it lower-bounds the data log-likelihood, and the KL term regularizes the encoder toward the prior.</li>
+<li>Note: if asked “why not maximize likelihood directly”, answer: the integral over \(z\) is intractable.</li>
+</ul>
+</div></details>
+<h4>Problem 3 (10 marks) — Concept</h4><p>Consider the two tabular control updates:</p>
+<div class="exam-equation">$$\begin{aligned}\text{SARSA:}\quad Q(S,A)&amp;\leftarrow Q(S,A)+\alpha[R+\gamma Q(S',A')-Q(S,A)],\\\text{Q-learning:}\quad Q(S,A)&amp;\leftarrow Q(S,A)+\alpha[R+\gamma\max_a Q(S',a)-Q(S,A)].\end{aligned}$$</div>
+<ol type="a">
+<li>Define <strong>on-policy</strong> and <strong>off-policy</strong> learning. (3)</li>
+<li>Which of the two updates above is off-policy? Justify by identifying the behaviour policy and the target policy. (4)</li>
+<li>Give one practical advantage and one practical disadvantage of off-policy learning. (3)</li>
+</ol>
+<hr />
+<details><summary>Show answer A3</summary><div class="dbody"><ul>
+<li><ol type="a">
+<li>On-policy: the policy used to generate data (behaviour policy) <strong>is</strong> the policy being evaluated/improved. Off-policy: they differ; data comes from a behaviour policy \(b\) while the target policy \(\pi \) is being learned.</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li>Q-learning is off-policy: target uses \(\max _a Q(S',a)\), i.e. the greedy target policy, while the trajectory may be generated by an ε-greedy or any exploratory \(b\). SARSA is on-policy: it bootstraps from \(Q(S',A')\) with the \(A'\) actually taken by the same ε-greedy policy.</li>
+</ol></li>
+<li><ol start="3" type="a">
+<li>Advantage: can reuse old data / replay buffer / human demonstrations; learns the optimal policy while behaving exploratorily. Disadvantage: may need a distribution correction depending on the target, e.g. trajectory importance sampling in off-policy MC can have high variance; and it is unstable with function approximation (deadly triad).</li>
+</ol></li>
+</ul>
+</div></details>
+<h4>Problem 4 (10 marks) — Short proof</h4><p>Let \(T^{\pi}\) be the Bellman expectation operator. Prove that \(T^{\pi}\) is a <strong>γ-contraction</strong> in the sup norm, i.e.</p>
+<div class="exam-equation">$$\lVert  T^{\pi}V - T^{\pi}V' \rVert _{\infty}\le   \gamma  \cdot  \lVert  V - V' \rVert _{\infty}$$</div>
+<p>Then state two consequences of this result (one about existence/uniqueness, one about the convergence of iterative policy evaluation).</p>
+<hr />
+<details><summary>Show answer A4</summary><div class="dbody"><ul>
+<li>For any \(s\): $$\begin{aligned}|(T^\pi V)(s)-(T^\pi V')(s)|&amp;\le\gamma\sum_a\pi(a\mid s)\sum_{s',r}p(s',r\mid s,a)|V(s')-V'(s')|\\&amp;\le\gamma\lVert V-V'\rVert_\infty.\end{aligned}$$.</li>
+<li>Take the sup over \(s\): \(\lVert T^{\pi}V - T^{\pi}V'\rVert _{\infty}\le  \gamma \lVert V - V'\rVert _{\infty}\).</li>
+<li>Consequence 1: by the Banach fixed-point theorem on a complete metric space, \(T^{\pi}\) has a <strong>unique</strong> fixed point, which is \(v_{\pi}\).</li>
+<li>Consequence 2: iterative policy evaluation converges geometrically: \(\lVert V_k - v_{\pi}\rVert _{\infty}\le  \gamma ^k \lVert V_0 - v_{\pi}\rVert _{\infty}\), independent of the initialization.</li>
+<li>Full credit needs: the two inequalities (triangle/expectation bound, then sup), and the naming of Banach.</li>
+</ul>
+</div></details>
+<h4>Problem 5 (10 marks) — Concept</h4><ol type="a">
+<li>State the <strong>deadly triad</strong> and explain why each ingredient alone is harmless. (5)</li>
+<li>DQN is a value-based method with function approximation trained off-policy. Name the two mechanisms DQN adds to stabilize training, and explain in one sentence what each one fixes. (5)</li>
+</ol>
+<hr />
+<details><summary>Show answer A5</summary><div class="dbody"><ul>
+<li><ol type="a">
+<li>The triad is <strong>function approximation + bootstrapping + off-policy data</strong>. Each alone is fine: function approximation alone (supervised regression) converges; bootstrapping alone in tabular form converges; off-policy alone in tabular form converges. Combined, the update is a semi-gradient that is not a true gradient of any objective, the projection can move values in inconsistent directions, and the fixed point may not exist / the iteration can diverge.</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li>DQN fixes: (i) <strong>experience replay</strong> — decorrelates samples and makes the data closer to i.i.d., reducing variance of the update; (ii) <strong>target network</strong> — freezes the bootstrap target \(r + \gamma  \max Q_{\theta -}\) for a while, so the regression target does not chase itself, which can improve stability without guaranteeing convergence. (Also accepted: reward clipping / Huber loss, but the two above are the required ones.)</li>
+</ol></li>
+</ul>
+</div></details>
+<h4>Problem 6 (12 marks) — Calculation</h4><p>Two states \(A\) and \(B\), discount \(\gamma  = 0.9\), step size \(\alpha  = 0.5\). Current estimates: \(V(A) = 0.5\), \(V(B) = 0.8\).</p>
+<p>One episode is observed:</p>
+<div class="exam-equation">$$A\xrightarrow{1}B\xrightarrow{2}\text{terminal}$$</div>
+<ol type="a">
+<li>Apply <strong>TD(0)</strong> with <strong>online (per-step) updates</strong>. Give \(V(A)\) and \(V(B)\) after the episode. Show every update. (6)</li>
+<li>Apply <strong>first-visit Monte Carlo</strong> to the same episode. Give the new \(V(A)\). (3)</li>
+<li>Explain in one sentence why the two answers differ. (3)</li>
+</ol>
+<hr />
+<details><summary>Show answer A6</summary><div class="dbody"><ul>
+<li><ol type="a">
+<li>Update 1, from \(A\) to \(B\): \(\delta  = 1 + 0.9\cdot 0.8 - 0.5 = 1.22\), \(V(A) \leftarrow  0.5 + 0.5\cdot 1.22 = 1.11\).</li>
+</ol></li>
+<li>Update 2, from \(B\) to terminal: \(\delta  = 2 + 0.9\cdot 0 - 0.8 = 1.2\), \(V(B) \leftarrow  0.8 + 0.5\cdot 1.2 = 1.4\).</li>
+<li>Result: \(V(A) = 1.11\), \(V(B) = 1.4\). Note the ordering matters: \(V(A)\) is updated using the <strong>old</strong> \(V(B) = 0.8\) (online TD uses the estimate before it is updated).</li>
+<li><ol start="2" type="a">
+<li>First-visit MC return from \(A\): \(G = 1 + 0.9\cdot 2 = 2.8\); \(V(A) \leftarrow  0.5 + 0.5\cdot (2.8 - 0.5) = 1.65\).</li>
+</ol></li>
+<li><ol start="3" type="a">
+<li>TD bootstraps from its own (possibly wrong) estimate of \(V(B)\), so it is biased but lower variance; MC uses the actual realized return, so it is unbiased for \(v_{\pi}\) but higher variance. Their targets differ: \(1 + 0.9\cdot 0.8 = 1.72\) versus \(2.8\).</li>
+</ol></li>
+</ul>
+</div></details>
+<h4>Problem 7 (12 marks) — Derivation</h4><p>Let \(p\) be the data distribution and \(q\) the generator distribution. The GAN objective for a fixed generator is</p>
+<div class="exam-equation">$$V(G,D) = \mathbb{E}_{x\sim p}[ \log D(x) ] + \mathbb{E}_{x\sim q}[ \log (1 - D(x)) ]$$</div>
+<ol type="a">
+<li>Derive the <strong>optimal discriminator</strong> \(D^*(x)\). (6)</li>
+<li>Substitute \(D^*\) back and show that the objective becomes a constant plus twice the <strong>Jensen–Shannon divergence</strong>. (3)</li>
+<li>Explain why this objective gives a vanishing gradient for the generator when \(p\) and \(q\) have disjoint supports. (3)</li>
+</ol>
+<hr />
+<details><summary>Show answer A7</summary><div class="dbody"><ul>
+<li><ol type="a">
+<li>Write \(V = \int  [ p(x) \log D(x) + q(x) \log (1 - D(x)) ] dx\); maximize pointwise. Derivative: \(p(x)/D - q(x)/(1-D) = 0\) ⇒ \(D^*(x) = p(x)/(p(x)+q(x))\).</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li>Substitute: \(V = \int  p \log (p/(p+q)) + q \log (q/(p+q)) = -2\log 2 + 2\cdot \mathrm{JS}(p\mathbin{\|} q)\) where \(\mathrm{JS} = \tfrac{1}{2} KL(p\mathbin{\|} m) + \tfrac{1}{2} KL(q\mathbin{\|} m)\), \(m = (p+q)/2\).</li>
+</ol></li>
+<li><ol start="3" type="a">
+<li>If the supports are (nearly) disjoint, \(D^*\) saturates at 1 on \(\sup p(p)\) and 0 on \(\sup p(q)\); then \(\mathrm{JS} = \log 2\) is a constant, its derivative w.r.t. the generator parameters is zero, and the generator receives no learning signal.</li>
+</ol></li>
+</ul>
+</div></details>
+<h4>Problem 8 (12 marks) — Transformer</h4><ol type="a">
+<li>Write the <strong>scaled dot-product attention</strong> formula and define every symbol. (4)</li>
+<li>Explain why the dot products are divided by \(\sqrt{d_k}\). (3)</li>
+<li>State the time and memory complexity of self-attention in terms of sequence length \(T\) and model width \(d\), and contrast it with a recurrent layer. (2)</li>
+<li>A model has \(L = 80\) layers, \(G = 8\) key/value heads (GQA), head dimension \(d_h = 128\), context length \(T = 8192\), stored in fp16. Estimate the <strong>KV-cache memory</strong> for one sequence. Show the formula and the numbers. (3)</li>
+</ol>
+<hr />
+<details><summary>Show answer A8</summary><div class="dbody"><ul>
+<li><ol type="a">
+<li>$$\mathrm{Attention}(Q,K,V) = \operatorname{softmax} ( Q K^T / \sqrt{d_k} ) V$$. \(Q \in  \mathbb{R}^{T\times d_k}\) queries, \(K \in  \mathbb{R}^{T\times d_k}\) keys, \(V \in  \mathbb{R}^{T\times d_v}\) values; softmax is applied row-wise over the \(T\) keys.</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li>If the entries of \(q\) and \(k\) are independent with zero mean and unit variance, their dot product has variance \(d_k\), so the logits grow like \(\sqrt{d_k}\); large logits push softmax into saturation, where gradients vanish. Dividing by \(\sqrt{d_k}\) keeps the logits at unit scale.</li>
+</ol></li>
+<li><ol start="3" type="a">
+<li>Time \(O(T^2d)\) for attention mixing (add projection cost \(O(Td^2)\) for the full layer), memory \(O(T^2 + Td)\) for the attention matrix; a recurrent layer is \(O(T\cdot d^2)\) time and \(O(d)\) recurrent state memory during streaming inference and cannot be parallelized over \(T\).</li>
+</ol></li>
+<li><ol start="4" type="a">
+<li>\(\text{KV cache} = 2 \cdot  L \cdot  G \cdot  d_h \cdot  T \cdot  bytes\) = \(2 \cdot  80 \cdot  8 \cdot  128 \cdot  8192 \cdot  2\) bytes \(\approx  2.68 \mathrm{GB}\) (≈ \(2.5\,\mathrm{GiB}\)). The factor 2 is for K and V; fp16 is 2 bytes. Full credit needs the formula, the substitution, and the unit.</li>
+</ol></li>
+</ul>
+</div></details>
+<h4>Problem 9 (10 marks) — Scenario</h4><p>You are given three separate projects. For each one, choose <strong>one</strong> method from this course and justify the choice in two or three sentences. Name at least one alternative you rejected and why.</p>
+<ol type="a">
+<li>A 7-DoF robot arm must be trained to reach a target. Actions are continuous, the simulator is available, and you can collect about 2 million steps. (4)</li>
+<li>You have a fixed dataset of 50,000 logged decisions from a hospital, collected by doctors. You cannot interact with the environment. (3)</li>
+<li>You have 20,000 human preference pairs <em>(chosen, rejected)</em> for a language model, and no reward model. (3)</li>
+</ol>
+<h2 id="section">—</h2>
+<details><summary>Show answer A9</summary><div class="dbody"><ul>
+<li><ol type="a">
+<li><strong>PPO</strong> (or SAC). Continuous actions, cheap simulator, on-policy stability with clipped ratios, easy to parallelize; reject DQN because it needs a discrete argmax over actions. Justification: 2M steps may make on-policy training feasible; clipping discourages some large updates but does not guarantee improvement.</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li><strong>Offline RL</strong>, e.g. CQL (conservative Q-learning) or, if the goal is only to mimic, behaviour cloning. You cannot interact, so online PPO/SARSA are impossible; naive Q-learning on a fixed dataset suffers from extrapolation error / overestimation on out-of-distribution actions. Reject plain DQN.</li>
+</ol></li>
+<li><ol start="3" type="a">
+<li><strong>DPO</strong>. With only preference pairs and no reward model, DPO optimizes the closed-form relation between the optimal policy and the reward, so no reward model and no online sampling are needed. Reject PPO-RLHF because it would require training an RM and generating online samples.</li>
+</ol></li>
+</ul>
+</div></details>
+</div><h3 id="mock-b">Mock B</h3><div lang="en"><h4>Problem 1 (12 marks) — Derivation</h4><p>Derive the <strong>episodic reward-to-go policy gradient</strong>. Assume a finite horizon and an undiscounted objective:</p>
+<div class="exam-equation">$$\nabla _{\theta}J(\theta ) = \mathbb{E}[ \sum _t \nabla _{\theta}\log \pi _{\theta}(A_t \mid  S_t) \cdot  G_t ]$$</div>
+<p>Start from \(J(\theta ) = \sum _{\tau}P_{\theta}(\tau ) R(\tau )\) where \(\tau \) is a trajectory. Use the log-derivative trick, and explain precisely which terms vanish and why.</p>
+<hr />
+<details><summary>Show answer B1</summary><div class="dbody"><ul>
+<li>Step 1: \(J(\theta ) = \sum _{\tau}P_{\theta}(\tau ) R(\tau )\), so \(\nabla J = \sum _{\tau}\nabla P_{\theta}(\tau ) R(\tau )\).</li>
+<li>Step 2: log-derivative trick \(\nabla P = P \nabla \log P\), so \(\nabla J = \sum _{\tau}P_{\theta}(\tau ) \nabla \log P_{\theta}(\tau ) R(\tau ) = \mathbb{E}[ \nabla \log P_{\theta}(\tau ) R(\tau ) ]\).</li>
+<li>Step 3: \(P_{\theta}(\tau ) = \rho (s_0) \prod _t \pi _{\theta}(a_t\mid s_t) p(s_{t+1}\mid s_t,a_t)\), hence \(\log P_{\theta}(\tau ) = \log \rho (s_0) + \sum _t \log \pi _{\theta}(a_t\mid s_t) + \sum _t \log p(s_{t+1}\mid s_t,a_t)\).</li>
+<li>Step 4: \(\rho \) and \(p\) do not depend on \(\theta \), so their gradients vanish; only \(\sum _t \nabla \log \pi _{\theta}(a_t\mid s_t)\) remains.</li>
+<li>Step 5: Let \(H_t\) be the history up through \(S_t\), before drawing \(A_t\). The score has conditional mean zero, since \(\sum_a\pi(a\mid S_t)\nabla\log\pi(a\mid S_t)=\nabla\sum_a\pi(a\mid S_t)=0\). All earlier rewards are known in \(H_t\), so their products with this score have zero expectation. Only the rewards from time t onward remain.</li>
+<li>Step 6: \(\nabla J(\theta ) = \mathbb{E}[ \sum _t \nabla \log \pi _{\theta}(A_t\mid S_t) \cdot  G_t ]\).</li>
+<li>Full credit needs: the vanishing argument stated as “the environment dynamics and the initial state distribution do not depend on θ”.</li>
+</ul>
+</div></details>
+<h4>Problem 2 (12 marks) — Derivation</h4><p>Consider the forward diffusion process</p>
+<div class="exam-equation">$$q(x_t \mid  x_{t-1}) = \mathcal{N}( \sqrt{1 - \beta _t} \cdot  x_{t-1},  \beta _t \cdot  I )$$</div>
+<p>with \(\alpha _t = 1 - \beta _t\) and \(\bar{\alpha}_t = \prod _{s=1}^{t} \alpha _s\).</p>
+<ol type="a">
+<li>Show by induction that \(q(x_t \mid  x_0) = \mathcal{N}( \sqrt{\bar{\alpha}_t} x_0, (1 - \bar{\alpha}_t) I )\). (6)</li>
+<li>Write the reparameterized sample \(x_t\) in terms of \(x_0\) and \(\epsilon  \sim  \mathcal{N}(0, I)\). (2)</li>
+<li>Explain how the ELBO reduces to the simple noise-prediction loss \(L_{\mathrm{simple}}\). State the loss explicitly. (4)</li>
+</ol>
+<hr />
+<details><summary>Show answer B2</summary><div class="dbody"><ul>
+<li><ol type="a">
+<li>Base case \(t = 1\) is the definition with \(\bar{\alpha}_1 = \alpha _1\). Inductive step: \(x_t = \sqrt{\alpha _t} x_{t-1} + \sqrt{\beta _t} \epsilon _{t-1}\); substituting the hypothesis for \(x_{t-1}\) gives \(x_t = \sqrt{\alpha _t \bar{\alpha}_{t-1}} x_0 + \sqrt{\alpha _t(1-\bar{\alpha}_{t-1})} \epsilon ' + \sqrt{\beta _t} \epsilon _{t-1}\); two independent Gaussians sum to one Gaussian with variance \(\alpha _t(1-\bar{\alpha}_{t-1}) + (1-\alpha _t) = 1 - \bar{\alpha}_t\). Hence the claim.</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li>\(x_t = \sqrt{\bar{\alpha}_t} x_0 + \sqrt{1 - \bar{\alpha}_t} \epsilon \), \(\epsilon  \sim  \mathcal{N}(0,I)\).</li>
+</ol></li>
+<li><ol start="3" type="a">
+<li>The ELBO decomposes into a prior KL term and per-step KL terms (for \(t\ge2\)) between \(q(x_{t-1}\mid x_t,x_0)\) and \(p_{\theta}(x_{t-1}\mid x_t)\), plus a reconstruction term. With both Gaussians having fixed (or shared) variance, each KL reduces to a squared error between the true posterior mean and the predicted mean; reparameterizing the mean as \(\epsilon _{\theta}(x_t,t)\) gives $$\mathcal L_{\mathrm{simple}}=\mathbb E_{t,x_0,\epsilon}[\lVert\epsilon-\epsilon_\theta(x_t,t)\rVert^2]$$.</li>
+</ol></li>
+<li>Note: the timestep-dependent coefficient on the noise MSE is dropped in \(L_{\mathrm{simple}}\), which is why it is a <em>simple</em> (reweighted) version of the ELBO rather than the ELBO itself.</li>
+</ul>
+</div></details>
+<h4>Problem 3 (10 marks) — Concept + small calculation</h4><ol type="a">
+<li>Explain the <strong>bias–variance</strong> trade-off between Monte Carlo and TD(0) targets, and state which one is biased and why. (4)</li>
+<li>Three-state chain with \(\gamma  = 0.9\), \(\alpha  = 0.5\), current \(V(A) = 0.4\), \(V(B) = 0.6\), \(V(C) = 0.2\). One episode: \(A\xrightarrow{1}B\xrightarrow{0}C\xrightarrow{2}\text{terminal}\) terminal. Compute the TD(0) updates for \(A\), \(B\), \(C\), and the first-visit MC update for \(V(A)\). (4)</li>
+<li>Which estimate of \(V(A)\) do you trust more right now, and why? (2)</li>
+</ol>
+<hr />
+<details><summary>Show answer B3</summary><div class="dbody"><ul>
+<li><ol type="a">
+<li>MC target \(G_t\) is an unbiased sample of \(v_{\pi}(S_t)\) but has high variance (sum of many random rewards). TD target \(R_{t+1} + \gamma V(S_{t+1})\) is biased because it uses the current, wrong estimate \(V\), but has much lower variance (one random reward). TD is biased but consistent if \(V\) converges and \(\alpha \) decays.</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li>TD: \(\delta _A = 1 + 0.9\cdot 0.6 - 0.4 = 1.14\) ⇒ \(V(A) = 0.4 + 0.5\cdot 1.14 = 0.97\); \(\delta _B = 0 + 0.9\cdot 0.2 - 0.6 = -0.42\) ⇒ \(V(B) = 0.39\); \(\delta _C = 2 + 0 - 0.2 = 1.8\) ⇒ \(V(C) = 1.1\). MC: \(G = 1 + 0.9\cdot 0 + 0.81\cdot 2 = 2.62\) ⇒ \(V(A) = 0.4 + 0.5\cdot (2.62 - 0.4) = 1.51\).</li>
+</ol></li>
+<li><ol start="3" type="a">
+<li>Either answer accepted if justified: MC is unbiased for the true \(v_{\pi}(A)\) only at the level of the sampled return, not the \(\alpha=0.5\) update; if the chain is deterministic, the sampled return 2.62 is exact while the updated estimate 1.51 is not, while TD’s \(0.97\) inherits the error of \(V(B)=0.6\); but TD would be preferable with stochastic transitions because of lower variance.</li>
+</ol></li>
+</ul>
+</div></details>
+<h4>Problem 4 (10 marks) — Short proof</h4><p>State the <strong>policy improvement theorem</strong>: if for all states \(s\)</p>
+<div class="exam-equation">$$q_{\pi}(s, \pi '(s)) \ge  v_{\pi}(s)$$</div>
+<p>then \(v_{\pi '}(s) \ge  v_{\pi}(s)\) for all \(s\). Prove it in three or four lines, and explain why repeatedly applying it (policy iteration) terminates.</p>
+<hr />
+<details><summary>Show answer B4</summary><div class="dbody"><ul>
+<li>Step 1: \(v_{\pi}(s) \le  q_{\pi}(s, \pi '(s)) = \mathbb{E}[ R_{t+1} + \gamma  v_{\pi}(S_{t+1}) \mid  S_t=s, A_t=\pi '(s) ]\).</li>
+<li>Step 2: apply the same inequality to \(v_{\pi}(S_{t+1})\) under \(\pi '\), recursively, and take the limit: \(v_{\pi}(s) \le  \mathbb{E}[ R_{t+1} + \gamma  v_{\pi '}(S_{t+1}) ] = v_{\pi '}(s)\) — formally by monotonicity of the Bellman operator applied to the sequence of truncated returns.</li>
+<li>Step 3: hence greedy improvement never decreases value, and if it is strict somewhere then \(v_{\pi '} &gt; v_{\pi}\) there.</li>
+<li>Termination: with finitely many deterministic policies, each strict improvement strictly increases the value vector, so no policy repeats; with ties kept unchanged where possible, the process stops at a policy that is greedy w.r.t. its own value, i.e. satisfies the Bellman optimality equation, so it is optimal.</li>
+</ul>
+</div></details>
+<h4>Problem 5 (10 marks) — Concept</h4><ol type="a">
+<li>Explain why TRPO replaces the raw policy-gradient step with a <strong>trust region</strong> constraint. What can go wrong without it? (4)</li>
+<li>Write the PPO clipped objective. (3)</li>
+<li>Explain what the \(\min \) and the \(\operatorname{clip} \) each prevent, and why the objective is a (pessimistic) lower bound on the unclipped one. (3)</li>
+</ol>
+<hr />
+<details><summary>Show answer B5</summary><div class="dbody"><ul>
+<li><ol type="a">
+<li>A single gradient step changes \(\pi _{\theta}\) everywhere, and the surrogate \(L_{\pi}(\pi ')\) is only a local approximation of \(J(\pi ')\); with a large step the approximation error dominates and performance can collapse (and policy-gradient estimates become invalid because data comes from the old policy). TRPO therefore maximizes the surrogate subject to \(\max _s \mathrm{KL}(\pi _{\mathrm{old}}\mathbin{\|} \pi _{\mathrm{new}}) \le  \delta \), in the theoretical discussion. Practical TRPO generally uses an average KL bound and line search; it does not automatically guarantee monotonic improvement.</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li>$$L_{{\mathrm{clip}}} = \mathbb{E}[ \min ( r_t(\theta ) \hat{A}_t, \operatorname{clip} (r_t(\theta ), 1-\epsilon , 1+\epsilon ) \hat{A}_t ) ]$$, \(r_t = \pi _{\theta}(a_t\mid s_t)/\pi _{\mathrm{old}}(a_t\mid s_t)\).</li>
+</ol></li>
+<li><ol start="3" type="a">
+<li>\(\operatorname{clip} \) removes the incentive to move \(r_t\) far from 1; \(\min \) makes the objective pessimistic — when \(A &gt; 0\) and \(r_t &gt; 1+\epsilon \), the clipped term is constant so the gradient is zero (no further gain from pushing a good action further); when \(A &lt; 0\) and \(r_t &lt; 1-\epsilon \), the min picks the clipped (more negative) term, so reducing that ratio further gives no extra benefit. With a as the unclipped term, \(\min (a,b) \le  a\), the objective is a lower bound on the unclipped surrogate.</li>
+</ol></li>
+</ul>
+</div></details>
+<h4>Problem 6 (12 marks) — Calculation</h4><ol type="a">
+<li>PPO with \(\epsilon  = 0.2\), advantage \(A = 2\). Compute the clipped objective value for probability ratios \(r_t = 0.5\), \(1.0\), \(1.5\). Which case has zero gradient with respect to the policy parameters, and why? (6)</li>
+<li>GAE with \(\gamma  = 0.9\), \(\lambda  = 0.8\). Rewards \(R_1 = 1\), \(R_2 = 0\), \(R_3 = 2\); values \(V(s_0) = 0.5\), \(V(s_1) = 1.0\), \(V(s_2) = 0.5\), \(V(s_3) = 0\) (terminal). Compute \(\delta _0, \delta _1, \delta _2\) and then \(\hat{A}_0, \hat{A}_1, \hat{A}_2\). (6)</li>
+</ol>
+<hr />
+<details><summary>Show answer B6</summary><div class="dbody"><ul>
+<li><ol type="a">
+<li>With \(A = 2\): \(r=0.5\) ⇒ \(\min (1.0, 0.8\cdot 2=1.6) = 1.0\); \(r=1.0\) ⇒ \(2.0\); \(r=1.5\) ⇒ \(\min (3.0, 1.2\cdot 2=2.4) = 2.4\). The case \(r=1.5\) has <strong>zero gradient</strong> w.r.t. \(\theta \) in the clipped region: increasing \(r_t\) further does not change the objective, so \(\partial L/\partial \theta  = 0\) on that branch.</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li>\(\delta _0 = 1 + 0.9\cdot 1.0 - 0.5 = 1.4\); \(\delta _1 = 0 + 0.9\cdot 0.5 - 1.0 = -0.55\); \(\delta _2 = 2 + 0.9\cdot 0 - 0.5 = 1.5\). Backwards: \(\hat{A}_2 = 1.5\); \(\hat{A}_1 = \delta _1 + \gamma \lambda \hat{A}_2 = -0.55 + 0.72\cdot 1.5 = 0.53\); \(\hat{A}_0 = \delta _0 + \gamma \lambda \hat{A}_1 = 1.4 + 0.72\cdot 0.53 \approx  1.782\).</li>
+</ol></li>
+<li>Check: \(\lambda  = 1\) would give \(\hat{A}_0 = 1.4 + 0.9\cdot (-0.55) + 0.9^2\cdot 1.5 = 2.12\) (Monte Carlo advantage), \(\lambda  = 0\) gives \(\hat{A}_0 = \delta _0 = 1.4\) (one-step TD). In this example the intermediate value lies between the endpoints; this is not a general guarantee.</li>
+</ul>
+</div></details>
+<h4>Problem 7 (12 marks) — GAN / WGAN</h4><ol type="a">
+<li>Explain why the original GAN objective fails when the model distribution and the data distribution have disjoint supports, using the behaviour of the Jensen–Shannon divergence. (4)</li>
+<li>State the <strong>Kantorovich–Rubinstein duality</strong> form of the Wasserstein-1 distance, and explain why the Lipschitz constraint on the critic cannot be dropped. (5)</li>
+<li>Name two ways to enforce that constraint in practice, and give one property of the WGAN loss that the GAN loss lacks. (3)</li>
+</ol>
+<hr />
+<details><summary>Show answer B7</summary><div class="dbody"><ul>
+<li><ol type="a">
+<li>With disjoint supports, an ideal discriminator separates them perfectly, \(D \equiv  1\) on \(\sup p(p)\) and \(D \equiv  0\) on \(\sup p(q)\); then \(V = -2\log 2 + 2JS\) with \(\mathrm{JS} = \log 2\), a constant. Its derivative w.r.t. generator parameters is zero, so the generator gets no signal — the “gradient vanishing” problem of JS.</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li>\(W_1(p,q) = \sup _{\lVert f\rVert _L \le  1} ( \mathbb{E}_p[f] - \mathbb{E}_q[f] )\). Without the Lipschitz constraint the supremum is unbounded (scale \(f\) by any constant \(c\)), so the expression is not a distance and cannot be optimized as a loss; the constraint makes the dual tight (Kantorovich–Rubinstein theorem).</li>
+</ol></li>
+<li><ol start="3" type="a">
+<li>Enforcement: weight clipping, or gradient penalty (WGAN-GP) on interpolated samples. Property the GAN loss lacks: the loss is a continuous, meaningful measure of sample quality and provides non-zero gradients even when the distributions are far apart / non-overlapping.</li>
+</ol></li>
+</ul>
+</div></details>
+<h4>Problem 8 (12 marks) — RLHF / DPO</h4><ol type="a">
+<li>Describe the three stages of the standard RLHF pipeline and state the objective optimized in the third stage. (5)</li>
+<li>Write the DPO loss and explain how it is obtained from the KL-regularized objective. (5)</li>
+<li>Give one advantage and one disadvantage of DPO compared with PPO-based RLHF. (2)</li>
+</ol>
+<hr />
+<details><summary>Show answer B8</summary><div class="dbody"><ul>
+<li><ol type="a">
+<li>Stage 1: supervised fine-tuning on demonstrations. Stage 2: train a reward model \(r_{\phi}\) on pairwise preferences with the Bradley–Terry loss \(-\log \sigma (r(x,y_w) - r(x,y_l))\). Stage 3: optimize \(\max _{\pi}\mathbb{E}_{x, y\sim \pi }[ r_{\phi}(x,y) ] - \beta  \mathrm{KL}(\pi \mathbin{\|} \pi _{\mathrm{ref}})\) with PPO.</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li>The optimum of the KL-regularized objective is \(\pi ^*(y\mid x) \propto  \pi _{\mathrm{ref}}(y\mid x) \exp (r(x,y)/\beta )\), so \(r(x,y) = \beta  \log ( \pi ^*(y\mid x)/\pi _{\mathrm{ref}}(y\mid x) ) + \operatorname{const} \). Substituting into Bradley–Terry and replacing \(\pi ^*\) by \(\pi _{\theta}\) gives $$\begin{aligned}\ell_\theta(y)&amp;=\log\frac{\pi_\theta(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)},\\\mathcal L_{\mathrm{DPO}}&amp;=-\mathbb E[\log\sigma(\beta[\ell_\theta(y_w)-\ell_\theta(y_l)])].\end{aligned}$$. No reward model appears: the reward is implicit in the log-ratio.</li>
+</ol></li>
+<li><ol start="3" type="a">
+<li>Advantage: offline, single supervised-style objective, no RM, no sampling loop, much cheaper and more stable. Disadvantage: no online exploration, so it cannot discover responses outside the preference data; sensitive to distribution shift and to the quality/coverage of the pairs.</li>
+</ol></li>
+</ul>
+</div></details>
+<h4>Problem 9 (10 marks) — Scenario</h4><p>Answer briefly, two or three sentences each.</p>
+<ol type="a">
+<li>You must generate text that supports <strong>infilling</strong> (fill a masked span in the middle of a document) and iterative editing. Would you use an autoregressive LM or a diffusion LM? Justify with one property of each. (5)</li>
+<li>Your simulator costs 30 seconds per step and you can only afford 20,000 steps. Which family of methods do you choose, and what is the central risk? (5)</li>
+</ol>
+<h2 id="section">—</h2>
+<details><summary>Show answer B9</summary><div class="dbody"><ul>
+<li><ol type="a">
+<li><strong>Diffusion LM.</strong> Autoregressive LMs factorize left-to-right, so a token cannot condition on future context — infilling requires awkward workarounds; diffusion LMs generate by iterative denoising over all positions, so any subset can be masked/conditioned and refined, supporting infilling and editing. Cost: diffusion needs many sampling steps and has no exact likelihood.</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li><strong>Model-based RL</strong> (learn \(p(s',r\mid s,a)\), then plan / Dyna-style updates), or a sample-efficient off-policy method (SAC) with a learned model. Central risk: <strong>model bias</strong> — the learned model is wrong exactly where the planner wants to go, and the policy exploits model errors (model exploitation / distribution shift), so you need uncertainty-aware planning or short rollouts.</li>
+</ol></li>
+</ul>
+</div></details>
+</div>
+<h3 id="exam-extra">补充短题 · 每题约 4–6 分钟</h3>
+<p>补充练习集中在现有整卷较少要求完整写出的 Transformer 结构题、Fisher 推导和 GAE 特殊情形。</p>
+<div lang="en">
+<h4>1. KV heads and cache memory</h4>
+<p>A Transformer has 32 query heads per layer. Compare the KV-cache sizes of MHA, GQA with 8 KV heads, and MQA. Keep layer count, sequence length, head width, and precision fixed. Does the number of query heads change?</p>
+<details><summary>Show answer</summary><div class="dbody"><ol><li>Cache size is \(2LTGd_hb\) bytes, where \(G\) is the number of KV heads and \(b\) is bytes per element.</li><li>MHA has 32 KV heads, GQA has 8, and MQA has 1. The cache ratio is \(32:8:1\), so GQA uses one quarter of MHA's cache.</li><li>All three retain 32 query heads. In this GQA example four query heads share each KV head.</li></ol></div></details>
+<h4>2. RoPE and LayerNorm</h4>
+<p>What does RoPE do to queries and keys? Where is LayerNorm placed in a Pre-LN block versus a Post-LN block?</p>
+<details><summary>Show answer</summary><div class="dbody"><ol><li>RoPE applies a position-dependent rotation to pairs of query and key coordinates. The query–key dot product contains the relative rotation between their positions.</li><li>For a sublayer \(f\), Pre-LN uses \(x+f(\mathrm{LN}(x))\). Post-LN uses \(\mathrm{LN}(x+f(x))\).</li></ol></div></details>
+<h4>3. Fisher and the local KL</h4>
+<p>For a fixed state and a smooth policy with positive probabilities, explain why the Taylor expansion of \(\mathrm{KL}(\pi_\theta\|\pi_{\theta+\Delta})\) has no linear term, and identify the quadratic term.</p>
+<details><summary>Show answer</summary><div class="dbody"><ol><li>Hold the first distribution fixed at \(\pi_\theta\). At \(\Delta=0\) the KL is zero.</li><li>The gradient in \(\Delta\) at zero is the negative expected score. It is zero because \(\sum_a\pi_\theta(a)\nabla_\theta\log\pi_\theta(a)=\nabla_\theta\sum_a\pi_\theta(a)=0\).</li><li>The Hessian at zero is the negative expected log-policy Hessian, which equals \(F(\theta)\). Taylor expansion gives \(\mathrm{KL}\approx\tfrac12\Delta^\top F(\theta)\Delta\).</li></ol></div></details>
+<h4>4. GAE at the endpoints</h4>
+<p>For a complete three-transition episode, \(\gamma=0.9\), the terminal value is zero and the TD residuals are \(1.4,-0.55,1.5\). Find \(\hat A_0\) at \(\lambda=0\) and \(\lambda=1\). What does the latter estimate equal?</p>
+<details><summary>Show answer</summary><div class="dbody"><ol><li>Use \(\hat A_0=\delta_0+\gamma\lambda\delta_1+(\gamma\lambda)^2\delta_2\).</li><li>At \(\lambda=0\), \(\hat A_0=1.4\). At \(\lambda=1\), \(\hat A_0=1.4+0.9(-0.55)+0.9^2(1.5)=2.12\).</li><li>With a fixed value function, intermediate value terms cancel, so \(\hat A_0=G_0-V(s_0)\) at \(\lambda=1\).</li></ol></div></details>
+</div>
 </article>
 </main>
 </div>
@@ -8696,5 +9274,5 @@ globalThis["mermaid"] = globalThis.__esbuild_esm_mermaid_nm["mermaid"].default;
 })();
 </script>
 <div id="lightbox" role="dialog" aria-label="讲义原图放大"><img alt=""></div>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6531f8a8c45a752',t:'MTc5NjQ3NDQ2Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6531f8a8c45a752',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
