@@ -4998,21 +4998,21 @@ Step 3  Next step：还剩什么问题 → 下一步该改哪里（能命名一�
 <table>
 <thead><tr><th>#</th><th>起点 → 要你造的东西</th><th>动机（为什么改）</th><th>改动（改哪一项）</th><th>残余问题 / 下一步</th></tr></thead>
 <tbody>
-<tr><td>1</td><td>Q-learning → <strong>n-step Q-learning</strong></td><td>单步自举偏差大、奖励传播慢</td><td>target 换成 <code>Σ_{k=0}^{n-1} γ^k R_{t+k+1} + γ^n max_a Q(S_{t+n},a)</code>，中间 n−1 步不更新</td><td>n 大方差大、且延迟更新 → <strong>λ-return / TD(λ)</strong></td></tr>
-<tr><td>2</td><td>n-step → <strong>λ-return（forward view）</strong></td><td>n 是离散选择、不好调</td><td><code>G_t^λ = (1−λ) Σ_n λ^{n−1} G_{t:t+n}</code></td><td>要未来信息、不能在线 → <strong>eligibility trace（backward view）</strong></td></tr>
-<tr><td>3</td><td>Q-learning → <strong>Double Q-learning</strong></td><td><code>max</code> 同时「选动作」和「估价值」→ 系统性高估</td><td>两套权重：<code>a* = argmax_a Q_A(S',a)</code>，target = <code>R + γ Q_B(S',a*)</code>，两套轮流更新</td><td>高估降了但方差略增 → <strong>Double DQN</strong>（online 选、target 估）</td></tr>
-<tr><td>4</td><td>SARSA → <strong>Expected SARSA</strong></td><td>用采样的 <code>A'</code> 当 target，方差大</td><td>target = <code>R + γ Σ_a π(a|S') Q(S',a)</code>，采样换期望</td><td>计算量随动作数线性增；off-policy 下可无偏</td></tr>
-<tr><td>5</td><td>TD(0) → <strong>TD(λ) / Sarsa(λ)</strong></td><td>偏差–方差折中</td><td>加 trace <code>E(s) ← γλE(s) + 1</code>，所有状态按 <code>E</code> 比例更新</td><td>trace 与 FA 交互不稳 → <strong>true online TD(λ)</strong></td></tr>
-<tr><td>6</td><td>REINFORCE → <strong>带 baseline 的 PG</strong></td><td>梯度方差大</td><td><code>∇J = E[∇log π (G_t − b(S_t))]</code>，<code>b</code> 不依赖动作 → 无偏且降方差</td><td>baseline 要好 → <strong>critic / actor-critic</strong></td></tr>
-<tr><td>7</td><td>Actor-critic → <strong>GAE</strong></td><td>单步优势偏差、MC 优势方差</td><td><code>Â_t = Σ (γλ)^l δ_{t+l}</code>；<code>λ=0</code> 单步、<code>λ=1</code> MC</td><td>需要 critic 准 → 与 PPO 结合、critic 单独裁剪</td></tr>
-<tr><td>8</td><td>PG → <strong>TRPO</strong></td><td>步长过大就崩，surrogate 只局部有效</td><td>加约束 <code>max_s KL(π_old‖π) ≤ δ</code>，用 CPI 下界保证单调</td><td>二阶 + 共轭梯度太重 → <strong>PPO</strong>（clip，一阶）</td></tr>
-<tr><td>9</td><td>PPO → <strong>GRPO</strong></td><td>critic 占显存、难训</td><td>去掉 critic，同 prompt 采 G 个样本，<code>Â_i = (r_i − mean)/std</code></td><td>G 小时组内基线噪声大；只适用可验证奖励</td></tr>
+<tr><td>1</td><td>Q-learning → <strong>n-step Q-learning</strong></td><td>单步自举偏差大、奖励传播慢</td><td>target 换成 \(\sum_{k=0}^{n-1}\gamma^k R_{t+k+1}+\gamma^n\max_a Q(S_{t+n},a)\)，中间 n−1 步不更新</td><td>n 大方差大、且延迟更新 → <strong>λ-return / TD(λ)</strong></td></tr>
+<tr><td>2</td><td>n-step → <strong>λ-return（forward view）</strong></td><td>n 是离散选择、不好调</td><td>\(G_t^{\lambda}=(1-\lambda)\sum_{n=1}^{\infty}\lambda^{\,n-1}G_{t:t+n}\)</td><td>要未来信息、不能在线 → <strong>eligibility trace（backward view）</strong></td></tr>
+<tr><td>3</td><td>Q-learning → <strong>Double Q-learning</strong></td><td>\(\max\) 同时「选动作」和「估价值」→ 系统性高估</td><td>两套权重：\(a^\star=\arg\max_a Q_A(S\',a)\)，target \(R+\gamma Q_B(S\',a^\star)\)，两套轮流更新</td><td>高估降了但方差略增 → <strong>Double DQN</strong>（online 选、target 估）</td></tr>
+<tr><td>4</td><td>SARSA → <strong>Expected SARSA</strong></td><td>用采样的 \(A'\) 当 target，方差大</td><td>target = \(R+\gamma\sum_a \pi(a\mid S\')Q(S\',a)\)，采样换期望</td><td>计算量随动作数线性增；off-policy 下可无偏</td></tr>
+<tr><td>5</td><td>TD(0) → <strong>TD(λ) / Sarsa(λ)</strong></td><td>偏差–方差折中</td><td>加 trace \(E(s)\leftarrow\gamma\lambda E(s)+1\)，所有状态按 \(E\) 比例更新</td><td>trace 与 FA 交互不稳 → <strong>true online TD(λ)</strong></td></tr>
+<tr><td>6</td><td>REINFORCE → <strong>带 baseline 的 PG</strong></td><td>梯度方差大</td><td>\(\nabla J=\mathbb E\big[\nabla\log\pi_\theta\,(G_t-b(S_t))\big]\)，\(b\) 不依赖动作 → 无偏且降方差</td><td>baseline 要好 → <strong>critic / actor-critic</strong></td></tr>
+<tr><td>7</td><td>Actor-critic → <strong>GAE</strong></td><td>单步优势偏差、MC 优势方差</td><td>\(\hat A_t=\sum_{\ell\ge0}(\gamma\lambda)^\ell\delta_{t+\ell}\)；\(\lambda=0\) 单步、\(\lambda=1\) MC</td><td>需要 critic 准 → 与 PPO 结合、critic 单独裁剪</td></tr>
+<tr><td>8</td><td>PG → <strong>TRPO</strong></td><td>步长过大就崩，surrogate 只局部有效</td><td>加约束 \(\max_s D_{\mathrm{KL}}(\pi_{\mathrm{old}}\,\|\,\pi)\le\delta\)，用 CPI 下界保证单调</td><td>二阶 + 共轭梯度太重 → <strong>PPO</strong>（clip，一阶）</td></tr>
+<tr><td>9</td><td>PPO → <strong>GRPO</strong></td><td>critic 占显存、难训</td><td>去掉 critic，同 prompt 采 G 个样本，\(\hat A_i=(r_i-\bar r)/\mathrm{std}(r)\)</td><td>G 小时组内基线噪声大；只适用可验证奖励</td></tr>
 <tr><td>10</td><td>DQN → <strong>Double DQN</strong></td><td>Q-learning 的高估被 FA 放大</td><td>target 网络估值、online 网络选动作</td><td>仍只做值 → <strong>Dueling</strong>（拆 V + A）、<strong>PER</strong></td></tr>
-<tr><td>11</td><td>DQN → <strong>Dueling</strong></td><td>很多状态里动作好坏差不多，学 Q 浪费</td><td><code>Q = V(s) + A(s,a) − mean_a A(s,a)</code></td><td>与 Double/PRE 正交 → <strong>Rainbow</strong></td></tr>
+<tr><td>11</td><td>DQN → <strong>Dueling</strong></td><td>很多状态里动作好坏差不多，学 Q 浪费</td><td>\(Q=V(s)+A(s,a)-\frac{1}{|\mathcal A|}\sum_a A(s,a)\)</td><td>与 Double/PRE 正交 → <strong>Rainbow</strong></td></tr>
 <tr><td>12</td><td>表格 DP → <strong>异步 DP / prioritized sweeping</strong></td><td>状态多、全扫一遍太贵</td><td>任意顺序更新部分状态；按 TD 误差大小定优先级</td><td>需要模型 → <strong>Dyna</strong>（真实经验 + 模型模拟）</td></tr>
 <tr><td>13</td><td>GAN → <strong>WGAN</strong></td><td>JS 在支撑不重叠时饱和、梯度为 0</td><td>换 Wasserstein-1，Lipschitz critic（KR 对偶）</td><td>Lipschitz 怎么保证 → <strong>weight clipping / gradient penalty</strong></td></tr>
 <tr><td>14</td><td>VAE → <strong>Diffusion</strong></td><td>单步隐变量表达力不够、后验难拟合</td><td>改成 T 层固定编码器的层级 VAE，每步只加很小噪声</td><td>采样慢 → <strong>DDIM / 蒸馏 / consistency</strong></td></tr>
-<tr><td>15</td><td>RLHF-PPO → <strong>DPO</strong></td><td>要训 RM + 在线采样，贵且不稳</td><td>KL 正则目标的闭式最优反解 <code>r = β log(π/π_ref)</code>，代入 Bradley–Terry</td><td>离线、无法探索 → <strong>IPO / KTO / 在线 DPO</strong></td></tr>
+<tr><td>15</td><td>RLHF-PPO → <strong>DPO</strong></td><td>要训 RM + 在线采样，贵且不稳</td><td>KL 正则目标的闭式最优反解 \(r=\beta\log\dfrac{\pi}{\pi_{\mathrm{ref}}}\)，代入 Bradley–Terry</td><td>离线、无法探索 → <strong>IPO / KTO / 在线 DPO</strong></td></tr>
 <tr><td>16</td><td>AR LM → <strong>Diffusion LM</strong></td><td>左到右不能回看、不能填中间</td><td>用扩散去噪在全部位置并行生成，可掩码任意子集</td><td>似然不精确、步数多 → <strong>块状/半自回归扩散</strong></td></tr>
 </tbody>
 </table>
