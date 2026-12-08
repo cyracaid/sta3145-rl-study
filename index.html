@@ -5509,13 +5509,14 @@ As a result, the update is biased but has much lower variance.</code></pre>
         <img id="imgshow" alt="handwritten answer">
         <button type="button" id="imgclear" title="移除">✕</button>
       </div>
-      <span class="imgnote" id="imgnote">手写照片需要视觉模型 → 在 16.1 填入 gpt-4o / gemini 等</span>
+      <span class="imgnote" id="imgnote">手写照片需要视觉模型 → 点右下 ⚙ LLM 设置填入 gpt-4o / gemini</span>
     </div>
     <textarea id="answer" rows="3" placeholder="输入英文答案，或上传手写照片…（Ctrl/⌘ + Enter 提交）"></textarea>
     <div class="composer-btns">
       <button type="button" class="btn-primary" id="submitBtn">提交</button>
       <button type="button" id="skipBtn">不会 · 直接看要点</button>
       <button type="button" id="nextBtn" disabled>下一题 →</button>
+      <button type="button" id="cfgBtn" title="填入 API Key / 选择模型">⚙ LLM 设置</button>
       <label class="auto"><input type="checkbox" id="autoNext"> 自动下一题</label>
     </div>
   </div>
@@ -5531,7 +5532,7 @@ As a result, the update is biased but has much lower variance.</code></pre>
 <span class="bt">先读这段</span>
 <p>Key 只存在<strong>你这台机器的 localStorage</strong>，不会上传到任何地方，也不会写进这个网页的源码。但这是个公开页面：<strong>不要在共用电脑上保存 Key</strong>；用完点「清除 Key」。Ollama 本地（<code>http://localhost:11434/v1</code>）不需要 Key。</p>
 </div>
-<details>
+<details id="llmBox">
 <summary>LLM 设置</summary>
 <div class="dbody">
 <p><label>Base URL<br><input type="text" id="llmBase" class="wide" placeholder="https://api.openai.com/v1" value="https://api.openai.com/v1"></label></p>
@@ -5542,8 +5543,10 @@ As a result, the update is biased but has much lower variance.</code></pre>
 <button type="button" id="llmSave">保存到本机</button>
 <button type="button" id="llmClear">清除 Key</button>
 <button type="button" id="llmTest">测试连接</button>
+<button type="button" id="presetOllama">Ollama 全离线预设</button>
 </div>
 <p class="kv" id="llmStatus">未启用。</p>
+<p class="kv"><strong>完全离线的做法</strong>（一个字节都不出本机）：装 <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a> → 终端 <code>ollama pull llama3.2-vision</code> → 点上面「Ollama 全离线预设」→ 保存并勾选启用。Base URL 填 <code>http://localhost:11434/v1</code>，Key <strong>留空</strong>，Model 用 <code>llama3.2-vision</code>（能看手写）或 <code>qwen2.5:7b</code>（只批文字）。</p>
 </div>
 </details>
 
@@ -6096,7 +6099,7 @@ As a result, the update is biased but has much lower variance.</code></pre>
 
   function gradeByLLM(item, answer, imageData){
     var cfg = llmCfg();
-    if (!cfg.on || !cfg.key || !cfg.base) return Promise.resolve(null);
+    if (!cfg.on || !cfg.base) return Promise.resolve(null);
     var zh = ZH[item.id] || "";
     var sys = "You are a strict TA grading a reinforcement-learning exam answer. " +
       "Grade only against the checklist. If an image of handwritten work is supplied, " +
@@ -6112,9 +6115,11 @@ As a result, the update is biased but has much lower variance.</code></pre>
     var content = imageData
       ? [{ type:"text", text: user }, { type:"image_url", image_url:{ url: imageData } }]
       : user;
+    var hdr = { "Content-Type":"application/json" };
+    if (cfg.key) hdr["Authorization"] = "Bearer " + cfg.key;
     return fetch(cfg.base.replace(/\/$/,"") + "/chat/completions", {
       method:"POST",
-      headers:{ "Content-Type":"application/json", "Authorization":"Bearer " + cfg.key },
+      headers: hdr,
       body: JSON.stringify({
         model: cfg.model,
         temperature: 0,
@@ -6219,7 +6224,7 @@ As a result, the update is biased but has much lower variance.</code></pre>
   var imgShow = document.getElementById("imgshow");
   var imgNote = document.getElementById("imgnote");
 
-  function visionReady(){ var c = llmCfg(); return !!(c.on && c.key && c.base); }
+  function visionReady(){ var c = llmCfg(); return !!(c.on && c.base); }
 
   function clearImage(){
     pendingImage = null;
@@ -6227,7 +6232,7 @@ As a result, the update is biased but has much lower variance.</code></pre>
     if (imgPrev) imgPrev.hidden = true;
     if (imgInput) imgInput.value = "";
     if (imgNote){
-      imgNote.textContent = "手写照片需要视觉模型 → 在 16.1 填入 gpt-4o / gemini 等";
+      imgNote.textContent = "手写照片需要视觉模型 → 点右下 ⚙ LLM 设置填入 gpt-4o / gemini";
       imgNote.className = "imgnote";
     }
   }
@@ -6264,7 +6269,7 @@ As a result, the update is biased but has much lower variance.</code></pre>
         imgNote.textContent = "已附加，将交给视觉模型批改";
         imgNote.className = "imgnote";
       } else {
-        imgNote.textContent = "⚠ 未开启 LLM：图片无法离线判分，先在 16.1 填入支持视觉的模型";
+        imgNote.textContent = "⚠ 未开启 LLM：图片无法离线判分，点 ⚙ LLM 设置填入支持视觉的模型";
         imgNote.className = "imgnote warn";
       }
     });
@@ -6392,13 +6397,43 @@ As a result, the update is biased but has much lower variance.</code></pre>
   document.getElementById("llmTest").addEventListener("click", function(){
     var c = { base: llmEls.base.value.trim(), model: llmEls.model.value.trim(), key: llmEls.key.value.trim() };
     llmEls.status.textContent = "测试中…";
+    var th = { "Content-Type":"application/json" };
+    if (c.key) th["Authorization"] = "Bearer " + c.key;
     fetch(c.base.replace(/\/$/,"") + "/chat/completions", {
       method:"POST",
-      headers:{ "Content-Type":"application/json", "Authorization":"Bearer " + c.key },
+      headers: th,
       body: JSON.stringify({ model:c.model, max_tokens:8, messages:[{role:"user",content:"ping"}] })
     }).then(function(r){
       llmEls.status.textContent = r.ok ? "连接成功。" : ("失败：HTTP " + r.status + "（检查 Key / 模型名）");
     }).catch(function(e){ llmEls.status.textContent = "失败：" + e.message; });
+  });
+
+  /* ============ 快捷入口：⚙ 设置 ============ */
+  function openConfig(){
+    var box = document.getElementById("llmBox");
+    if (!box) return;
+    box.open = true;
+    box.scrollIntoView({ behavior:"smooth", block:"start" });
+    setTimeout(function(){
+      var el = document.getElementById("llmKey");
+      if (el) el.focus({ preventScroll:true });
+    }, 420);
+  }
+  var cfgBtn = document.getElementById("cfgBtn");
+  if (cfgBtn) cfgBtn.addEventListener("click", openConfig);
+  if (imgNote) imgNote.addEventListener("click", function(){ if (!pendingImage) openConfig(); });
+
+  var presetBtn = document.getElementById("presetOllama");
+  if (presetBtn) presetBtn.addEventListener("click", function(){
+    llmEls.base.value = "http://localhost:11434/v1";
+    llmEls.model.value = "llama3.2-vision";
+    llmEls.key.value = "";
+    llmEls.on.checked = true;
+    localStorage.setItem("sta3145_llm_base", llmEls.base.value);
+    localStorage.setItem("sta3145_llm_model", llmEls.model.value);
+    localStorage.setItem("sta3145_llm_key", "");
+    localStorage.setItem("sta3145_llm_on", "1");
+    llmEls.status.textContent = "已切到本地 Ollama（无 Key）。确认 `ollama serve` 在跑，再点「测试连接」。";
   });
 
   /* ============ 启动 ============ */
@@ -6456,7 +6491,8 @@ As a result, the update is biased but has much lower variance.</code></pre>
 .imgprev[hidden]{display:none}
 .imgprev img{max-height:62px;max-width:118px;border-radius:6px;border:1px solid var(--line);object-fit:cover}
 .imgprev button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:50%;width:22px;height:22px;cursor:pointer;line-height:1;padding:0}
-.imgnote{font-size:12px;color:var(--muted)}
+.imgnote{font-size:12px;color:var(--muted);cursor:pointer}
+.imgnote:hover{color:var(--accent)}
 .imgnote.warn{color:var(--amber)}
 .me-img{max-width:100%;max-height:250px;border-radius:8px;margin-top:8px;border:1px solid var(--line)}
 .msg-q.zh{font-weight:600;margin-bottom:5px}
